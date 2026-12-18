@@ -77,6 +77,27 @@ Both galleries start in System mode. Select Dark and Neutral for an untinted dar
 
 Use `<fx:CommandBar />` without setting `CommandBar.Tabs` for a title bar with search and the quick action alone. To temporarily hide existing tabs, set `Bar.Tabs!.Visibility = Visibility.Collapsed;` and restore with `Visibility.Visible`. Both galleries expose this as **No tabs** and keep the selected tab and height preference while hidden.
 
+## Independent command search and quick action
+
+Use either control on its own in any XAML layout. Neither requires a title bar or an instance of the other control.
+
+```xml
+<fx:CommandSearch x:Name="Commands" Width="320"/>
+<fx:QuickActionButton Command="{Binding NewDocumentCommand}"/>
+```
+
+The search control exposes its native input through `Commands.Search`. The lightning button is a native Button subclass with Click and Command support.
+
+For compatibility, the integrated title bar keeps its existing `CommandBar` name. Its two visibility settings default to true. Each can be set independently without removing handlers or clearing input.
+
+```xml
+<fx:CommandBar IsCommandBarVisible="False" IsQuickActionVisible="True"/>
+<fx:CommandBar IsCommandBarVisible="True" IsQuickActionVisible="False"/>
+<fx:CommandBar IsCommandBarVisible="False" IsQuickActionVisible="False"/>
+```
+
+When search is hidden, a visible quick action moves before the window controls. Restoring search restores the preferred placement. The legacy `QuickActionPlacement="Hidden"` still hides the action regardless of the visibility flag. Use `IsQuickActionVisible` for new toggles to retain placement.
+
 ## Quick action placement
 
 Set `QuickActionPlacement` in either framework. The default, `BeforeMinimize`, uses the native trailing area before the window controls. Windows may reserve extra drag space there.

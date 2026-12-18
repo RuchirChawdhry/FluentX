@@ -3,7 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:fx="clr-namespace:FluentX.TitleBar.Desktop;assembly=FluentX.TitleBar.Wpf"
-    Title="FluentX Gallery · WPF" Width="980" Height="400" ExtendsContentIntoTitleBar="True">
+    Title="FluentX Gallery · WPF" Width="980" Height="444" ExtendsContentIntoTitleBar="True">
     <Grid Background="{DynamicResource ApplicationBackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -21,7 +21,7 @@
                         <MenuItem Header="Close window" Click="CloseWindow"/>
                     </MenuItem>
                     <MenuItem Header="Edit">
-                        <MenuItem Header="Search commands" Click="FocusCommands"/>
+                        <MenuItem Loaded="SearchMenuLoaded" Header="Search commands" Click="FocusCommands"/>
                     </MenuItem>
                     <MenuItem Header="View">
                         <MenuItem Header="Toggle tabs" Click="ToggleTabs"/>
@@ -68,13 +68,17 @@
                 <CheckBox x:Name="ShowAdd" Content="New tab button" IsChecked="True"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                <CheckBox x:Name="ShowSearch" Content="Command bar" IsChecked="True" Margin="0,0,24,0"/>
+                <CheckBox x:Name="ShowAction" Content="Quick action button" IsChecked="True"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                 <TextBlock Text="Button position" VerticalAlignment="Center" Margin="0,0,16,0"/>
                 <ComboBox x:Name="Placement" AutomationProperties.Name="Quick action placement"
                     Width="210" SelectedIndex="0">
                     <ComboBoxItem Content="Before Minimize"/>
                     <ComboBoxItem Content="Left of search"/>
                     <ComboBoxItem Content="Right of search"/>
-                    <ComboBoxItem Content="Hidden"/>
+
                 </ComboBox>
                 <TextBlock Text="Logo" VerticalAlignment="Center" Margin="24,0,12,0"/>
                 <ComboBox x:Name="LeftLogo" AutomationProperties.Name="Logo left click" Width="144" SelectedIndex="1">

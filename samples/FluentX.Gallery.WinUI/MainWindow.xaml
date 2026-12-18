@@ -19,7 +19,7 @@
                         <MenuFlyoutItem Text="Close window" Click="CloseWindow"/>
                     </MenuFlyoutSubItem>
                     <MenuFlyoutSubItem Text="Edit">
-                        <MenuFlyoutItem Text="Search commands" Click="FocusCommands"/>
+                        <MenuFlyoutItem x:Name="SearchMenu" Text="Search commands" Click="FocusCommands"/>
                     </MenuFlyoutSubItem>
                     <MenuFlyoutSubItem Text="View">
                         <MenuFlyoutItem Text="Toggle tabs" Click="ToggleTabs"/>
@@ -59,13 +59,17 @@
                 <CheckBox x:Name="ShowAdd" Content="New tab button" IsChecked="True"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                <CheckBox x:Name="ShowSearch" Content="Command bar" IsChecked="True" Margin="0,0,24,0"/>
+                <CheckBox x:Name="ShowAction" Content="Quick action button" IsChecked="True"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                 <TextBlock Text="Button position" VerticalAlignment="Center" Margin="0,0,16,0"/>
                 <ComboBox x:Name="Placement" AutomationProperties.Name="Quick action placement"
                     Width="210" SelectedIndex="0">
                     <ComboBoxItem Content="Before Minimize"/>
                     <ComboBoxItem Content="Left of search"/>
                     <ComboBoxItem Content="Right of search"/>
-                    <ComboBoxItem Content="Hidden"/>
+
                 </ComboBox>
                 <TextBlock Text="Logo" VerticalAlignment="Center" Margin="24,0,12,0"/>
                 <ComboBox x:Name="LeftLogo" AutomationProperties.Name="Logo left click" Width="144" SelectedIndex="1">

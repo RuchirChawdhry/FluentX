@@ -36,7 +36,7 @@ public sealed partial class MainWindow : Wpf.Ui.Controls.FluentWindow
                 strip.Items.RemoveAt(strip.SelectedIndex);
                 e.Handled = true;
             }
-            if (e.Key == System.Windows.Input.Key.K &&
+            if (Bar.IsCommandBarVisible && e.Key == System.Windows.Input.Key.K &&
                 System.Windows.Input.Keyboard.Modifiers == System.Windows.Input.ModifierKeys.Control)
             {
                 Bar.FocusSearch();
@@ -47,6 +47,10 @@ public sealed partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         RightLogo.SelectionChanged += (_, _) => Bar.LogoRightClick = (LogoBehavior)RightLogo.SelectedIndex;
         Bar.LogoInvoked += (_, _) => NoTabs.IsChecked = NoTabs.IsChecked != true;
         Bar.LogoRightInvoked += (_, _) => Apply((current + 1) % names.Length);
+        ShowSearch.Checked += UpdateComponents;
+        ShowSearch.Unchecked += UpdateComponents;
+        ShowAction.Checked += UpdateComponents;
+        ShowAction.Unchecked += UpdateComponents;
         Placement.SelectionChanged += (_, _) =>
             Bar.QuickActionPlacement = (FluentX.TitleBar.Desktop.QuickActionPlacement)Placement.SelectedIndex;
         Bar.QuickAction.Click += (_, _) => Apply((current + 1) % names.Length);
@@ -84,6 +88,14 @@ public sealed partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     private ApplicationTheme? SelectedTheme => DarkMode.IsChecked == true ? ApplicationTheme.Dark
         : LightMode.IsChecked == true ? ApplicationTheme.Light : null;
 
+    private void UpdateComponents(object sender, RoutedEventArgs args)
+    {
+        Bar.IsCommandBarVisible = ShowSearch.IsChecked == true;
+        Bar.IsQuickActionVisible = ShowAction.IsChecked == true;
+
+        Placement.IsEnabled = Bar.IsQuickActionVisible && Bar.IsCommandBarVisible;
+    }
+
     private int nextTab;
 
     private void NewTab(object sender, RoutedEventArgs args)
@@ -110,6 +122,9 @@ public sealed partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     }
 
     private void CloseWindow(object sender, RoutedEventArgs args) => Close();
+    private void SearchMenuLoaded(object sender, RoutedEventArgs args) =>
+        ((MenuItem)sender).IsEnabled = Bar.IsCommandBarVisible;
+
     private void FocusCommands(object sender, RoutedEventArgs args) => Bar.FocusSearch();
     private void ToggleTabs(object sender, RoutedEventArgs args) => NoTabs.IsChecked = NoTabs.IsChecked != true;
     private void NextColor(object sender, RoutedEventArgs args) => Apply((current + 1) % names.Length);

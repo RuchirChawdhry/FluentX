@@ -36,9 +36,13 @@ src/TitleBar/CommandLayout.cs
 src/TitleBar/FluentX.TitleBar.WinUI/FluentX.TitleBar.WinUI.csproj
 src/TitleBar/FluentX.TitleBar.WinUI/Themes/CommandBar.xaml
 src/TitleBar/FluentX.TitleBar.WinUI/Themes/CommandBar.xaml.cs
+src/TitleBar/FluentX.TitleBar.WinUI/Themes/CommandSearch.xaml
+src/TitleBar/FluentX.TitleBar.WinUI/Themes/CommandSearch.xaml.cs
 src/TitleBar/FluentX.TitleBar.Wpf/FluentX.TitleBar.Wpf.csproj
 src/TitleBar/FluentX.TitleBar.Wpf/Themes/CommandBar.xaml
 src/TitleBar/FluentX.TitleBar.Wpf/Themes/CommandBar.xaml.cs
+src/TitleBar/FluentX.TitleBar.Wpf/Themes/CommandSearch.xaml
+src/TitleBar/FluentX.TitleBar.Wpf/Themes/CommandSearch.xaml.cs
 src/TitleBar/Logo.cs
 src/TitleBar/QuickActionPlacement.cs
 test/TitleBar/FluentX.TitleBar.WinUI.Tests/FluentX.TitleBar.WinUI.Tests.csproj

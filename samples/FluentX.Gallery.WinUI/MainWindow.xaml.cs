@@ -18,7 +18,7 @@ public sealed partial class MainWindow : Window
         uint dpi = Windows.Win32.PInvoke.GetDpiForWindow(hwnd);
         double scale = dpi == 0 ? 1 : dpi / 96d;
         AppWindow.Resize(new Windows.Graphics.SizeInt32(
-            (int)System.Math.Round(980 * scale), (int)System.Math.Round(400 * scale)));
+            (int)System.Math.Round(980 * scale), (int)System.Math.Round(444 * scale)));
         Bar.Attach(this);
         BindPalette();
         var shortcut = new Microsoft.UI.Xaml.Input.KeyboardAccelerator
@@ -28,6 +28,7 @@ public sealed partial class MainWindow : Window
         };
         shortcut.Invoked += (_, e) =>
         {
+            if (!Bar.IsCommandBarVisible) return;
             Bar.FocusSearch();
             e.Handled = true;
         };
@@ -36,6 +37,10 @@ public sealed partial class MainWindow : Window
         RightLogo.SelectionChanged += (_, _) => Bar.LogoRightClick = (LogoBehavior)RightLogo.SelectedIndex;
         Bar.LogoInvoked += (_, _) => NoTabs.IsChecked = NoTabs.IsChecked != true;
         Bar.LogoRightInvoked += (_, _) => Apply((current + 1) % names.Length);
+        ShowSearch.Checked += UpdateComponents;
+        ShowSearch.Unchecked += UpdateComponents;
+        ShowAction.Checked += UpdateComponents;
+        ShowAction.Unchecked += UpdateComponents;
         Placement.SelectionChanged += (_, _) =>
             Bar.QuickActionPlacement = (FluentX.TitleBar.WinUI.QuickActionPlacement)Placement.SelectedIndex;
         Bar.QuickAction.Click += (_, _) => Apply((current + 1) % names.Length);
@@ -55,6 +60,14 @@ public sealed partial class MainWindow : Window
                 ? "Type Iris, Mint, Peach or Neutral in the title bar and press Enter."
                 : "Choose a title bar color.";
         };
+    }
+
+    private void UpdateComponents(object sender, RoutedEventArgs args)
+    {
+        Bar.IsCommandBarVisible = ShowSearch.IsChecked == true;
+        Bar.IsQuickActionVisible = ShowAction.IsChecked == true;
+        SearchMenu.IsEnabled = Bar.IsCommandBarVisible;
+        Placement.IsEnabled = Bar.IsQuickActionVisible && Bar.IsCommandBarVisible;
     }
 
     private int nextTab;

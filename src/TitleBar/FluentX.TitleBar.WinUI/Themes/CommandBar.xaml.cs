@@ -11,7 +11,6 @@ public sealed partial class CommandBar : UserControl
     {
         InitializeComponent();
         InitializeLogo();
-        Compact.Click += (_, _) => FocusSearch();
         Loaded += (_, _) =>
         {
             UpdateCaption();
@@ -25,49 +24,23 @@ public sealed partial class CommandBar : UserControl
         TrailingHost.SizeChanged += (_, _) => DispatcherQueue.TryEnqueue(ArrangeSearch);
     }
 
-    private bool showingPopup;
-
     public void FocusSearch()
     {
-        if (Compact.Visibility != Visibility.Visible || showingPopup)
-        {
-            SearchBox.Focus(FocusState.Programmatic);
-            return;
-        }
-
-        showingPopup = true;
-        SearchHost.Children.Remove(SearchBox);
-        SearchBox.Width = System.Math.Clamp(ActualWidth - 64, 160, 440);
-        SearchBox.Visibility = Visibility.Visible;
-        var flyout = new Flyout { Content = SearchBox };
-        flyout.Closed += (_, _) =>
-        {
-            flyout.Content = null;
-            RestoreSearch();
-        };
-        flyout.ShowAt(Compact);
-    }
-
-    private void RestoreSearch()
-    {
-        showingPopup = false;
-        SearchHost.Children.Add(SearchBox);
-        ArrangeSearch();
+        if (IsCommandBarVisible) CommandInput.FocusSearch(ActualWidth);
     }
 
     private void ArrangeSearch()
     {
-        if (!IsLoaded || showingPopup || ActualWidth <= 0) return;
+        if (!IsLoaded || !IsCommandBarVisible || ActualWidth <= 0) return;
         double right = ActualWidth - TrailingHost.TransformToVisual(this).TransformPoint(default).X;
         double left = LeadingGroup.TransformToVisual(this).TransformPoint(default).X + LeadingGroup.ActualWidth;
-        double extra = QuickActionPlacement is QuickActionPlacement.LeftOfSearch or QuickActionPlacement.RightOfSearch ? 44 : 0;
+        double extra = EffectivePlacement is QuickActionPlacement.LeftOfSearch or QuickActionPlacement.RightOfSearch ? 44 : 0;
         double width = CommandLayout.Width(ActualWidth, left, right, extra);
         bool compact = width < 160;
-        Compact.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
-        SearchBox.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
         if (compact) width = 36;
-        SearchHost.Width = width;
-        SearchBox.Width = width;
+        CommandInput.HostWidth = ActualWidth;
+        CommandInput.Width = width;
+        CommandInput.SetCompact(compact);
     }
 
     public static readonly DependencyProperty FullHeightTabsProperty =
@@ -201,7 +174,7 @@ public sealed partial class CommandBar : UserControl
         element.Style = style;
     }
 
-    public SearchControl Search => SearchBox;
+    public SearchControl Search => CommandInput.Search;
     public Button QuickAction => ActionButton;
 
     private AppWindowTitleBar? caption;

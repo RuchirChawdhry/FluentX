@@ -10,63 +10,29 @@ public sealed partial class CommandBar : UserControl
     {
         InitializeComponent();
         InitializeLogo();
-        Compact.Click += (_, _) => FocusSearch();
         Loaded += (_, _) => ArrangeSearch();
         SizeChanged += (_, _) => ArrangeSearch();
         LeadingGroup.SizeChanged += (_, _) => ArrangeSearch();
         TrailingHost.SizeChanged += (_, _) => ArrangeSearch();
     }
 
-    private bool showingPopup;
-
     public void FocusSearch()
     {
-        if (Compact.Visibility != Visibility.Visible || showingPopup)
-        {
-            SearchBox.Focus();
-            return;
-        }
-
-        showingPopup = true;
-        SearchHost.Children.Remove(SearchBox);
-        SearchBox.Width = System.Math.Clamp(ActualWidth - 64, 160, 440);
-        SearchBox.Visibility = Visibility.Visible;
-        var popup = new System.Windows.Controls.Primitives.Popup
-        {
-            PlacementTarget = Compact,
-            Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom,
-            StaysOpen = false,
-            Child = SearchBox
-        };
-        popup.Closed += (_, _) =>
-        {
-            popup.Child = null;
-            RestoreSearch();
-        };
-        popup.IsOpen = true;
-        SearchBox.Focus();
-    }
-
-    private void RestoreSearch()
-    {
-        showingPopup = false;
-        SearchHost.Children.Add(SearchBox);
-        ArrangeSearch();
+        if (IsCommandBarVisible) CommandInput.FocusSearch(ActualWidth);
     }
 
     private void ArrangeSearch()
     {
-        if (!IsLoaded || showingPopup || ActualWidth <= 0) return;
+        if (!IsLoaded || !IsCommandBarVisible || ActualWidth <= 0) return;
         double right = ActualWidth - TrailingHost.TranslatePoint(new Point(), this).X;
         double left = LeadingGroup.TranslatePoint(new Point(), this).X + LeadingGroup.ActualWidth;
-        double extra = QuickActionPlacement is QuickActionPlacement.LeftOfSearch or QuickActionPlacement.RightOfSearch ? 44 : 0;
+        double extra = EffectivePlacement is QuickActionPlacement.LeftOfSearch or QuickActionPlacement.RightOfSearch ? 44 : 0;
         double width = CommandLayout.Width(ActualWidth, left, right, extra);
         bool compact = width < 160;
-        Compact.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
-        SearchBox.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
         if (compact) width = 36;
-        SearchHost.Width = width;
-        SearchBox.Width = width;
+        CommandInput.HostWidth = ActualWidth;
+        CommandInput.Width = width;
+        CommandInput.SetCompact(compact);
         double offset = System.Math.Max(0, (ActualWidth - width - extra) / 2 - left);
         if (System.Math.Abs(CommandGroup.Margin.Left - offset) > 0.5)
             CommandGroup.Margin = new Thickness(offset, 0, 0, 0);
@@ -102,6 +68,6 @@ public sealed partial class CommandBar : UserControl
         set => TabHost.Content = value;
     }
 
-    public SearchControl Search => SearchBox;
+    public SearchControl Search => CommandInput.Search;
     public Button QuickAction => ActionButton;
 }

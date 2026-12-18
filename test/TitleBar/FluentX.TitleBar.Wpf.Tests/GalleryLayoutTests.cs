@@ -129,10 +129,12 @@ public sealed class GalleryLayoutTests
                     return Math.Abs(gap - 8 * dpi / 96d) <= 1;
                 }, 3000));
             }
-            Position("Hidden");
+            var showAction = (TogglePattern)Find("Quick action button")!.GetCurrentPattern(TogglePattern.Pattern);
+            showAction.Toggle();
             Assert.IsTrue(SpinWait.SpinUntil(() =>
                 Find("Quick action") is not { } button || button.Current.IsOffscreen, 3000));
             Assert.IsTrue(SpinWait.SpinUntil(() => Find("Search or run a command")?.Current.IsOffscreen == false, 3000));
+            showAction.Toggle();
             Position("Before Minimize");
             Assert.IsTrue(SpinWait.SpinUntil(() => Find("Quick action")?.Current.IsOffscreen == false, 3000));
             ((InvokePattern)Find("Quick action")!.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
@@ -141,6 +143,37 @@ public sealed class GalleryLayoutTests
             CheckHeight(56);
             toggle.Toggle();
             CheckHeight(standardHeight);
+        });
+
+    [TestMethod]
+    [DataRow("Wpf")]
+    [DataRow("WinUI")]
+    public void IndependentComponents(string framework) =>
+        WithGallery(framework, (window, dpi) =>
+        {
+            AutomationElement? Find(string label) => window.FindFirst(TreeScope.Descendants,
+                new PropertyCondition(AutomationElement.NameProperty, label));
+            bool Visible(string label) => Find(label)?.Current.IsOffscreen == false;
+            void Toggle(string label) => ((TogglePattern)Find(label)!.GetCurrentPattern(TogglePattern.Pattern)).Toggle();
+            void Check(bool search, bool action) =>
+                Assert.IsTrue(SpinWait.SpinUntil(() =>
+                    Visible("Search or run a command") == search &&
+                    Visible("Quick action") == action &&
+                    window.FindFirst(TreeScope.Descendants, new PropertyCondition(
+                        AutomationElement.AutomationIdProperty, "Compact"))?.Current.IsOffscreen != false &&
+                    Visible("Overview"), 5000), $"Search={search}, action={action}");
+
+            Check(true, true);
+            Toggle("Command bar");
+            Check(false, true);
+            ((InvokePattern)Find("Quick action")!.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+            Assert.IsTrue(SpinWait.SpinUntil(() => Visible("Title bar color set to Mint."), 3000));
+            Toggle("Quick action button");
+            Check(false, false);
+            Toggle("Command bar");
+            Check(true, false);
+            Toggle("Quick action button");
+            Check(true, true);
         });
 
     private static void WithGallery(string framework, Action<AutomationElement, uint> check)
