@@ -24,7 +24,7 @@ Install FluentX.TitleBar.WinUI. Declare `xmlns:fx="using:FluentX.TitleBar.WinUI"
 ```xml
 <fx:CommandBar x:Name="Bar">
     <fx:CommandBar.Tabs>
-        <TabView Width="260" Height="44" IsAddTabButtonVisible="False">
+        <TabView Width="270" IsAddTabButtonVisible="False">
             <TabViewItem Header="Home" IsClosable="False"/>
             <TabViewItem Header="Files" IsClosable="False"/>
         </TabView>
@@ -34,7 +34,7 @@ Install FluentX.TitleBar.WinUI. Declare `xmlns:fx="using:FluentX.TitleBar.WinUI"
 
 ## Tab height
 
-The default is a bottom-aligned tab strip. Set `FullHeightTabs="True"` on `fx:CommandBar` for square tabs that fill the 56-DIP title bar. Both gallery apps include a **Full-height tabs** checkbox. Change `Bar.FullHeightTabs` at runtime to switch without replacing the tab collection or changing selection.
+The default is a bottom-aligned tab strip. Both galleries use 36 DIP standard tabs and a 36 × 36 DIP new tab button. Set `FullHeightTabs="True"` on `fx:CommandBar` for square tabs that fill the 56-DIP title bar. Both gallery apps include a **Full-height tabs** checkbox. Change `Bar.FullHeightTabs` at runtime to switch without replacing the tab collection or changing selection.
 
 Use the native TabControl with a header-only TabPanel in WPF, or TabView in WinUI as shown above. Full height uses the native styles and minimum heights. Local custom templates, styles and explicit size constraints can override the defaults. Other custom UIElement content remains host-controlled.
 
@@ -100,7 +100,7 @@ When search is hidden, a visible quick action moves before the window controls. 
 
 ## Quick action placement
 
-Set `QuickActionPlacement` in either framework. The default, `BeforeMinimize`, uses the native trailing area before the window controls. Windows may reserve extra drag space there.
+Set `QuickActionPlacement` in either framework. The default, `BeforeMinimize`, uses the native trailing area before the window controls. Both galleries use a 12 DIP gap before Minimize. WinUI reserves room for dragging on the search side of the action, leaving the native caption controls intact.
 
 ```xml
 <fx:CommandBar QuickActionPlacement="Hidden" />
@@ -245,7 +245,7 @@ when geometry or the selected layers change.
 - **Centers** marks the bar's horizontal and vertical axes in pink.
 - **Gaps** measures horizontal edge-to-edge space in gold. Negative values in
   red are overlaps. Check native template insets before changing control margins.
-  WinUI reserves a minimum drag region between its right header and captions.
+  WinUI reserves drag space on the left of the trailing quick action.
 - **Insets** shades margins amber and control padding violet. Nested template
   spacing may contribute additional gaps.
 - **Input regions** shows WinUI caption and passthrough rectangles reported by

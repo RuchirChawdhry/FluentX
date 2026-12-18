@@ -31,7 +31,7 @@
                 </MenuFlyout>
             </fx:CommandBar.LogoMenu>
             <fx:CommandBar.Tabs>
-                <TabView x:Name="Tabs" Width="268" Height="40" IsAddTabButtonVisible="True"
+                <TabView x:Name="Tabs" Width="270" IsAddTabButtonVisible="True"
                     AddTabButtonClick="NewTab" TabCloseRequested="CloseTab">
                     <TabViewItem Header="Overview" IsClosable="False"/>
                     <TabViewItem Header="Commands" IsClosable="False"/>

@@ -9,10 +9,12 @@ public sealed partial class MainWindow : Window
 {
     private readonly string[] names = ["Iris", "Mint", "Peach", "Neutral"];
     private int current;
+    private readonly double initialTabWidth;
 
     public MainWindow()
     {
         InitializeComponent();
+        initialTabWidth = Tabs.Width;
         InitializeInspector();
         // AppWindow.Resize takes physical pixels, while the gallery design uses DIPs.
         var hwnd = new Windows.Win32.Foundation.HWND(WinRT.Interop.WindowNative.GetWindowHandle(this));
@@ -77,7 +79,7 @@ public sealed partial class MainWindow : Window
     {
         var item = new TabViewItem { Header = $"Tab {++nextTab}" };
         sender.TabItems.Add(item);
-        sender.Width = 378;
+        sender.Width = initialTabWidth + 110;
         sender.SelectedItem = item;
     }
 
@@ -85,7 +87,7 @@ public sealed partial class MainWindow : Window
     {
         if (!args.Tab.IsClosable) return;
         sender.TabItems.Remove(args.Tab);
-        if (sender.TabItems.Count == 2) sender.Width = 268;
+        if (sender.TabItems.Count == 2) sender.Width = initialTabWidth;
     }
 
     private void CloseWindow(object sender, RoutedEventArgs args) => Close();

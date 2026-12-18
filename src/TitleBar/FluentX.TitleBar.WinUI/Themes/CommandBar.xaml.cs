@@ -9,6 +9,8 @@ public sealed partial class CommandBar : UserControl
 {
     private readonly TitleBarMetrics metrics = new();
 
+    private readonly double dragWidth;
+
     public CommandBar()
     {
         InitializeComponent();
@@ -18,10 +20,22 @@ public sealed partial class CommandBar : UserControl
         LogoContent.Margin = new Thickness(metrics.Gap, 0, metrics.Gap, 0);
         LogoChevron.Margin = new Thickness(metrics.CompactGap, 0, 0, 0);
         Chrome.Resources["TitleBarExpandedHeight"] = metrics.Height;
+        Chrome.Resources["TitleBarContentHorizontalAlignment"] = HorizontalAlignment.Left;
+        // Keep the native drag reserve on the search side of the right header.
+        dragWidth = Application.Current.Resources["TitleBarMinDragRegionWidth"] is double width ? width : 48;
+        Chrome.Resources["TitleBarMinDragRegionWidth"] = 0d;
+
+        TabHost.Resources["TabViewItemMinHeight"] = metrics.Control;
+        TabHost.Resources["TabViewHeaderPadding"] = new Thickness(0);
+        TabHost.Resources["TabViewItemAddButtonWidth"] = metrics.Control;
+        TabHost.Resources["TabViewItemAddButtonHeight"] = metrics.Control;
+        TabHost.Resources["TabViewItemAddButtonFontSize"] = 14d;
+        TabHost.Resources["TabViewItemAddButtonContainerPadding"] =
+            new Thickness(0, 0, metrics.CompactGap, 0);
         BeforeSearch.SizeChanged += (_, _) => DispatcherQueue.TryEnqueue(ArrangeSearch);
         AfterSearch.SizeChanged += (_, _) => DispatcherQueue.TryEnqueue(ArrangeSearch);
         InitializeLogo();
-        CommandGroup.LayoutUpdated += (_, _) => CenterSearch();
+        LayoutUpdated += (_, _) => UpdateGeometry();
         Loaded += (_, _) =>
         {
             UpdateCaption();
@@ -43,7 +57,8 @@ public sealed partial class CommandBar : UserControl
     private void ArrangeSearch()
     {
         if (!IsLoaded || !IsCommandBarVisible || ActualWidth <= 0) return;
-        double right = ActualWidth - TrailingHost.TransformToVisual(this).TransformPoint(default).X;
+        double right = ActualWidth - TrailingHost.TransformToVisual(this).TransformPoint(default).X +
+            dragWidth;
         double left = LeadingGroup.TransformToVisual(this).TransformPoint(default).X + LeadingGroup.ActualWidth;
         double before = BeforeSearch.ActualWidth;
         double after = AfterSearch.ActualWidth;
@@ -55,25 +70,40 @@ public sealed partial class CommandBar : UserControl
         CommandInput.SetCompact(compact);
     }
 
+    private (double Left, double Width, double Action, double ActionWidth, double Leading, double Scale) lastGeometry;
+
+    private void UpdateGeometry()
+    {
+        if (!IsLoaded) return;
+        CenterSearch();
+        var geometry = (
+            IsCommandBarVisible ? CommandGroup.TransformToVisual(this).TransformPoint(default).X : 0,
+            IsCommandBarVisible ? CommandGroup.ActualWidth : 0,
+            EffectivePlacement != QuickActionPlacement.Hidden ? ActionButton.TransformToVisual(this).TransformPoint(default).X : 0,
+            EffectivePlacement != QuickActionPlacement.Hidden ? ActionButton.ActualWidth : 0,
+            LeadingGroup.ActualWidth, XamlRoot.RasterizationScale);
+        if (geometry == lastGeometry) return;
+        lastGeometry = geometry;
+        Chrome.RecomputeDragRegions();
+    }
+
     private void CenterSearch()
     {
         if (!IsLoaded || !IsCommandBarVisible || CommandInput.ActualWidth <= 0) return;
-        // The native TitleBar centers within the space between its headers.
-        // Transfer spare space across the group while preserving its desired width.
+        // Measure from the native content slot to keep the entire field inside its input region.
         double x = CommandInput.TransformToVisual(this).TransformPoint(default).X;
         double left = LeadingGroup.TransformToVisual(this).TransformPoint(default).X +
             LeadingGroup.ActualWidth + BeforeSearch.ActualWidth;
         double right = TrailingHost.TransformToVisual(this).TransformPoint(default).X -
-            AfterSearch.ActualWidth - CommandInput.ActualWidth;
+            dragWidth - AfterSearch.ActualWidth - CommandInput.ActualWidth;
         // In compact mode a long tab strip can extend beyond the ideal center.
         double target = System.Math.Clamp((ActualWidth - CommandInput.ActualWidth) / 2,
             left, System.Math.Max(left, right));
         double delta = target - x;
         if (System.Math.Abs(delta) <= 0.5) return;
-        double offset = System.Math.Clamp(CommandGroup.Margin.Left + delta,
-            -ActualWidth, ActualWidth);
+        double offset = System.Math.Clamp(CommandGroup.Margin.Left + delta, 0, ActualWidth);
         if (offset != CommandGroup.Margin.Left)
-            CommandGroup.Margin = new Thickness(offset, 0, -offset, 0);
+            CommandGroup.Margin = new Thickness(offset, 0, 0, 0);
     }
 
     public static readonly DependencyProperty FullHeightTabsProperty =
@@ -93,6 +123,8 @@ public sealed partial class CommandBar : UserControl
         {
             RestoreTabs();
             TabHost.Content = value;
+            // TabView includes a leading inset for the selected tab outline.
+            LogoArea.Margin = new Thickness(0, 0, value is TabView ? 0 : metrics.Gap, 0);
             UpdateTabs();
         }
     }

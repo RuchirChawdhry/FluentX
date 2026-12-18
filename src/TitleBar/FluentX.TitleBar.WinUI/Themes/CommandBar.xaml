@@ -45,7 +45,7 @@
             </TitleBar.Content>
             <TitleBar.RightHeader>
                 <Grid x:Name="TrailingHost">
-                    <local:QuickActionButton x:Name="ActionButton"/>
+                    <local:QuickActionButton x:Name="ActionButton" Style="{StaticResource DefaultButtonStyle}"/>
                 </Grid>
             </TitleBar.RightHeader>
         </TitleBar>

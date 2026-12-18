@@ -15,7 +15,7 @@ public sealed class GalleryLayoutTests
 {
     [TestMethod]
     [DataRow("Wpf", 36)]
-    [DataRow("WinUI", 32)]
+    [DataRow("WinUI", 36)]
     public void AddNewTab(string framework, int standardHeight) =>
         WithGallery(framework, (window, dpi) =>
         {
@@ -56,7 +56,7 @@ public sealed class GalleryLayoutTests
 
     [TestMethod]
     [DataRow("Wpf", 36)]
-    [DataRow("WinUI", 32)]
+    [DataRow("WinUI", 36)]
     public void SwitchTabHeight(string framework, int standardHeight) =>
         WithGallery(framework, (window, dpi) =>
         {
@@ -187,7 +187,12 @@ public sealed class GalleryLayoutTests
                 new PropertyCondition(AutomationElement.NameProperty, label));
             double scale = dpi / 96d;
             bool Near(double a, double b) => Math.Abs(a - b) <= Math.Max(1, scale);
-            void Toggle(string name) => ((TogglePattern)Find(name)!.GetCurrentPattern(TogglePattern.Pattern)).Toggle();
+            void Toggle(string name)
+            {
+                AutomationElement? control = null;
+                Assert.IsTrue(SpinWait.SpinUntil(() => (control = Find(name)) != null, 3000), name);
+                ((TogglePattern)control!.GetCurrentPattern(TogglePattern.Pattern)).Toggle();
+            }
             string report = "";
             void Check(int side, bool tabs, bool full, bool actionVisible)
             {
@@ -213,14 +218,29 @@ public sealed class GalleryLayoutTests
                         if (!Near(center, action.Top + action.Height / 2) || gap < 0 ||
                             (side != 0 && !Near(gap, 8 * scale))) return false;
                         first = Math.Min(first, action.Left);
-                        if (Find("Minimize") is { } caption && action.Right > caption.Current.BoundingRectangle.Left)
+                        if (framework == "WinUI" && side == 0 &&
+                            (Find("Minimize") is not { } caption ||
+                            !Near(caption.Current.BoundingRectangle.Left - action.Right, 12 * scale)))
                             return false;
                     }
                     if (!tabs) return Find("Overview")?.Current.IsOffscreen != false;
                     if (Find("Overview") is not { } tab || Find("Commands") is not { } next) return false;
                     var bounds = tab.Current.BoundingRectangle;
                     report += $" tab={bounds}";
-                    return menu.Right <= bounds.Left && next.Current.BoundingRectangle.Right <= first &&
+                    var addButton = framework == "Wpf" ? Find("New tab") :
+                        window.FindFirst(TreeScope.Descendants,
+                            new PropertyCondition(AutomationElement.AutomationIdProperty, "AddButton"));
+                    if (addButton is null) return false;
+                    var plus = addButton.Current.BoundingRectangle;
+                    report += $" plus={plus}";
+                    // UI Automation includes curved shoulders on the selected WinUI tab.
+                    // Recover its equal-width layout slot using the adjacent unselected tab.
+                    double slotLeft = next.Current.BoundingRectangle.Left - next.Current.BoundingRectangle.Width;
+                    return Near(slotLeft - menu.Right, 8 * scale) &&
+                        Near(bounds.Height, (full ? 56 : 36) * scale) &&
+                        Near(plus.Width, 36 * scale) && Near(plus.Height, 36 * scale) &&
+                        Near(plus.Top + plus.Height / 2, bounds.Top + bounds.Height / 2) &&
+                        next.Current.BoundingRectangle.Right <= plus.Left && plus.Right <= first &&
                         Near(bounds.Bottom, center + 28 * scale) &&
                         (!full || Near(bounds.Top, center - 28 * scale));
                 }, 5000), $"{framework}, placement {side}, tabs {tabs}, full {full}, action {actionVisible}: {report}");
