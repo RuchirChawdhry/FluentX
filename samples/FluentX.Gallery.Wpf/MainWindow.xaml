@@ -27,12 +27,18 @@
             <TextBlock x:Name="Heading" Text="Title bar" FontSize="28" FontWeight="SemiBold" Margin="0,8,0,8"/>
             <TextBlock x:Name="Hint" TextWrapping="Wrap" Text="Pick a color, or press the lightning button to cycle through the palette."/>
             <StackPanel Orientation="Horizontal" Margin="0,24,0,0">
+                <Button x:Name="Neutral" Content="Neutral" Background="{DynamicResource ApplicationBackgroundBrush}" Padding="20,8" Margin="0,0,8,0" Click="Pick"/>
                 <Button Content="Iris" Background="{DynamicResource IrisBrush}" Padding="20,8" Margin="0,0,8,0" Click="Pick"/>
                 <Button Content="Mint" Background="{DynamicResource MintBrush}" Padding="20,8" Margin="0,0,8,0" Click="Pick"/>
                 <Button Content="Peach" Background="{DynamicResource PeachBrush}" Padding="20,8" Margin="0,0,8,0" Click="Pick"/>
             </StackPanel>
-            <CheckBox x:Name="FullHeight" Content="Full-height tabs" Margin="0,16,0,0"
-                Checked="ChangeTabs" Unchecked="ChangeTabs"/>
+            <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                <RadioButton Content="System" IsChecked="True" Margin="0,0,16,0" Checked="ChangeTheme"/>
+                <RadioButton x:Name="LightMode" Content="Light" Margin="0,0,16,0" Checked="ChangeTheme"/>
+                <RadioButton x:Name="DarkMode" Content="Dark" Margin="0,0,24,0" Checked="ChangeTheme"/>
+                <CheckBox x:Name="FullHeight" Content="Full-height tabs"
+                    Checked="ChangeTabs" Unchecked="ChangeTabs"/>
+            </StackPanel>
         </StackPanel>
     </Grid>
 </ui:FluentWindow>

@@ -7,7 +7,7 @@ namespace FluentX.Gallery.Desktop;
 
 public sealed partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 {
-    private readonly string[] names = ["Iris", "Mint", "Peach"];
+    private readonly string[] names = ["Iris", "Mint", "Peach", "Neutral"];
     private readonly Color[] colors = [Color.FromArgb(255, 223, 230, 255),
         Color.FromArgb(255, 206, 241, 227), Color.FromArgb(255, 255, 223, 206)];
     private readonly Color[] darkColors = [Color.FromRgb(41, 51, 82),
@@ -41,24 +41,46 @@ public sealed partial class MainWindow : Wpf.Ui.Controls.FluentWindow
             int index = System.Array.FindIndex(names, name =>
                 name.Equals(args.QueryText.Trim(), System.StringComparison.OrdinalIgnoreCase));
             if (index >= 0) Apply(index);
-            else Hint.Text = "Try Iris, Mint or Peach.";
+            else Hint.Text = "Try Iris, Mint, Peach or Neutral.";
         };
         var tabs = (TabControl)Bar.Tabs!;
         tabs.SelectionChanged += (_, _) =>
         {
             Heading.Text = tabs.SelectedIndex == 1 ? "Commands" : "Title bar";
             Hint.Text = tabs.SelectedIndex == 1
-                ? "Type Iris, Mint or Peach in the title bar and press Enter."
+                ? "Type Iris, Mint, Peach or Neutral in the title bar and press Enter."
                 : "Choose a title bar color.";
         };
     }
 
     private void UpdatePalette(ApplicationTheme theme, Color accent)
     {
+        if (theme != ApplicationTheme.HighContrast && SelectedTheme is { } selected && selected != theme)
+        {
+            Dispatcher.InvokeAsync(ApplyTheme);
+            return;
+        }
+
         var palette = theme == ApplicationTheme.Dark ? darkColors : colors;
-        for (int i = 0; i < names.Length; i++)
+        for (int i = 0; i < palette.Length; i++)
             Resources[names[i] + "Brush"] = theme == ApplicationTheme.HighContrast
                 ? SystemColors.ControlBrush : new SolidColorBrush(palette[i]);
+    }
+
+    private ApplicationTheme? SelectedTheme => DarkMode.IsChecked == true ? ApplicationTheme.Dark
+        : LightMode.IsChecked == true ? ApplicationTheme.Light : null;
+
+    private void ChangeTheme(object sender, RoutedEventArgs args)
+    {
+        if (IsInitialized) ApplyTheme();
+    }
+
+    private void ApplyTheme()
+    {
+        if (SystemParameters.HighContrast || SelectedTheme is not { } theme)
+            ApplicationThemeManager.ApplySystemTheme();
+        else
+            ApplicationThemeManager.Apply(theme, Wpf.Ui.Controls.WindowBackdropType.None);
     }
 
     private void ChangeTabs(object sender, RoutedEventArgs args) =>
@@ -70,7 +92,7 @@ public sealed partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     private void Apply(int index)
     {
         current = index;
-        Bar.SetResourceReference(BackgroundProperty, names[index] + "Brush");
+        Bar.SetResourceReference(BackgroundProperty, index == colors.Length ? "ApplicationBackgroundBrush" : names[index] + "Brush");
         Hint.Text = $"Title bar color set to {names[index]}.";
     }
 }

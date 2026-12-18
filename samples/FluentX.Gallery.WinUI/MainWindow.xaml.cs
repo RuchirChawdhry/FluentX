@@ -6,7 +6,7 @@ namespace FluentX.Gallery.WinUI;
 
 public sealed partial class MainWindow : Window
 {
-    private readonly string[] names = ["Iris", "Mint", "Peach"];
+    private readonly string[] names = ["Iris", "Mint", "Peach", "Neutral"];
     private int current;
 
     public MainWindow()
@@ -37,16 +37,20 @@ public sealed partial class MainWindow : Window
             int index = System.Array.FindIndex(names, name =>
                 name.Equals(args.QueryText.Trim(), System.StringComparison.OrdinalIgnoreCase));
             if (index >= 0) Apply(index);
-            else Hint.Text = "Try Iris, Mint or Peach.";
+            else Hint.Text = "Try Iris, Mint, Peach or Neutral.";
         };
         Tabs.SelectionChanged += (_, _) =>
         {
             Heading.Text = Tabs.SelectedIndex == 1 ? "Commands" : "Title bar";
             Hint.Text = Tabs.SelectedIndex == 1
-                ? "Type Iris, Mint or Peach in the title bar and press Enter."
+                ? "Type Iris, Mint, Peach or Neutral in the title bar and press Enter."
                 : "Choose a title bar color.";
         };
     }
+
+    private void ChangeTheme(object sender, RoutedEventArgs args) =>
+        Surface.RequestedTheme = DarkMode.IsChecked == true ? ElementTheme.Dark
+            : LightMode.IsChecked == true ? ElementTheme.Light : ElementTheme.Default;
 
     private void ChangeTabs(object sender, RoutedEventArgs args) =>
         Bar.FullHeightTabs = FullHeight.IsChecked == true;
@@ -56,7 +60,7 @@ public sealed partial class MainWindow : Window
 
     private void BindPalette()
     {
-        Button[] swatches = [Iris, Mint, Peach];
+        Button[] swatches = [Iris, Mint, Peach, Neutral];
         Bar.SetBinding(Control.BackgroundProperty, new Binding
         {
             Source = swatches[current],

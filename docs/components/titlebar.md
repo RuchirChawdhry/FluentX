@@ -70,3 +70,5 @@ Use `Background="{DynamicResource IrisBrush}"` and update the resource when Appl
 Use `Background="{ThemeResource IrisBrush}"` with Light, Default and HighContrast dictionaries. See [the WinUI gallery resources](../../samples/FluentX.Gallery.WinUI/App.xaml). Leave RequestedTheme at its default to follow Windows. Attach updates the native caption foreground for the actual light or dark theme and gives Windows control of caption colors in contrast mode. The bar uses SystemColorWindowColor in contrast mode.
 
 The host owns any custom content inside Tabs. Use native control styles and semantic foreground resources so the selected tab, focus outlines and text remain visible in every contrast scheme.
+
+Both galleries start in System mode. Select Dark and Neutral for an untinted dark title bar, or pick a color independently of the theme. Light and Dark apply to the gallery only. Windows contrast themes take priority.
