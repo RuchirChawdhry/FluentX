@@ -1,0 +1,17 @@
+name: Publish wiki
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'wiki/**'
+      - '.github/workflows/publish-wiki.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    uses: RuchirChawdhry/ci-workflows/.github/workflows/wiki-publish.yml@130df7c5f4e8a288e5dc18f950beee09ee82aa1e
+    secrets:
+      WIKI_TOKEN: ${{ secrets.WIKI_TOKEN }}

@@ -2,6 +2,7 @@ FluentX/
 .artifacts/  (generated)
 .tree
 .github/workflows/ci.yml
+.github/workflows/publish-wiki.yml
 .github/workflows/release.yml
 .github/workflows/screenshots.yml
 .gitignore
