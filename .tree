@@ -16,6 +16,7 @@ README.md
 ROADMAP.md
 Taskfile.yml
 assets/icon.svg
+assets/social-preview.jpg
 docs/adr/0001-title-bar.md
 docs/checkpoints/2026-12-18.md
 docs/components/titlebar.md
