@@ -63,20 +63,27 @@
                 </Grid>
             </ui:TitleBar.Header>
             <ui:TitleBar.CenterContent>
-                <Grid x:Name="SearchHost">
-                    <ui:AutoSuggestBox x:Name="SearchBox" Width="440" Height="36" AutomationProperties.Name="Search or run a command" VerticalAlignment="Center"
-                        PlaceholderText="Search commands"/>
-                    <Button x:Name="Compact" Visibility="Collapsed" Width="36" Height="36"
-                        AutomationProperties.Name="Search commands">
-                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE721;"/>
-                    </Button>
-                </Grid>
+                <StackPanel x:Name="CommandGroup" Orientation="Horizontal">
+                    <Grid x:Name="BeforeSearch"/>
+                    <Grid x:Name="SearchHost">
+                        <ui:AutoSuggestBox x:Name="SearchBox" Width="440" Height="36" AutomationProperties.Name="Search or run a command" VerticalAlignment="Center"
+                            PlaceholderText="Search commands"/>
+                        <Button x:Name="Compact" Visibility="Collapsed" Width="36" Height="36"
+                            AutomationProperties.Name="Search commands">
+                            <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE721;"/>
+                        </Button>
+                    </Grid>
+                    <Grid x:Name="AfterSearch"/>
+                    <Grid x:Name="HiddenActionHost" Visibility="Collapsed"/>
+                </StackPanel>
             </ui:TitleBar.CenterContent>
             <ui:TitleBar.TrailingContent>
-                <Button x:Name="ActionButton" Width="36" Height="36" Margin="8,0,12,0"
-                    AutomationProperties.Name="Quick action" ToolTip="Quick action">
-                    <TextBlock FontFamily="Segoe Fluent Icons" FontSize="16" Text="&#xE945;"/>
-                </Button>
+                <Grid x:Name="TrailingHost">
+                    <Button x:Name="ActionButton" Width="36" Height="36" Margin="8,0,12,0"
+                        AutomationProperties.Name="Quick action" ToolTip="Quick action">
+                        <TextBlock FontFamily="Segoe Fluent Icons" FontSize="16" Text="&#xE945;"/>
+                    </Button>
+                </Grid>
             </ui:TitleBar.TrailingContent>
         </ui:TitleBar>
     </Grid>

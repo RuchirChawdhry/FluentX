@@ -7,6 +7,10 @@ foreach ($ui in 'Wpf', 'WinUI') {
     $dir = "$root/.artifacts/consumers/$ui"
     New-Item -ItemType Directory -Force $dir | Out-Null
     Copy-Item "$root/samples/$name/*.xaml*" $dir -Force
+    # Compile the non-default enum value through each consumer's XAML compiler.
+    $window = "$dir/MainWindow.xaml"
+    (Get-Content $window -Raw).Replace('QuickActionPlacement="BeforeMinimize"', 'QuickActionPlacement="Hidden"') |
+        Set-Content $window -NoNewline
     if ($ui -eq 'WinUI') { Copy-Item "$root/samples/$name/NativeMethods.txt" $dir -Force }
     $source = Get-Content "$root/samples/$name/$name.csproj" -Raw
     $project = "$dir/Consumer.$ui.csproj"

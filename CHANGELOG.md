@@ -6,3 +6,4 @@
 - Added deterministic output paths, package consumer checks and no-build tests.
 - Added theme-aware title bar palettes and Windows contrast-theme overrides for WPF and WinUI 3.
 - Added optional full-height tabs and DPI-aware gallery layout checks for both frameworks.
+- Added QuickActionPlacement to hide the lightning button or place it before the window controls or on either side of search.

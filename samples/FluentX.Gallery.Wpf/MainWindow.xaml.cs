@@ -35,6 +35,8 @@ public sealed partial class MainWindow : Wpf.Ui.Controls.FluentWindow
                 e.Handled = true;
             }
         };
+        Placement.SelectionChanged += (_, _) =>
+            Bar.QuickActionPlacement = (FluentX.TitleBar.Desktop.QuickActionPlacement)Placement.SelectedIndex;
         Bar.QuickAction.Click += (_, _) => Apply((current + 1) % names.Length);
         Bar.Search.QuerySubmitted += (_, args) =>
         {

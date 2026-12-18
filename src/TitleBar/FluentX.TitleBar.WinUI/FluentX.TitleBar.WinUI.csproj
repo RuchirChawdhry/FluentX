@@ -1,12 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <UseWinUI>true</UseWinUI>
+    <DefineConstants>$(DefineConstants);FLUENTX_WINUI</DefineConstants>
     <WindowsPackageType>None</WindowsPackageType>
     <PlatformTarget>x64</PlatformTarget>
     <IsPackable>true</IsPackable>
     <Description>Tall WinUI title bar with tabs, command search and a quick action.</Description>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../QuickActionPlacement.cs" Link="QuickActionPlacement.cs" />
     <Compile Include="../CommandLayout.cs" Link="CommandLayout.cs" />
     <None Include="$(OutputPath)$(AssemblyName)/Themes/*.xbf" Pack="true" PackagePath="lib/$(TargetFramework.TrimEnd('0').TrimEnd('.'))/$(AssemblyName)/Themes/" />
     <None Include="../../../README.md" Pack="true" PackagePath="/" />

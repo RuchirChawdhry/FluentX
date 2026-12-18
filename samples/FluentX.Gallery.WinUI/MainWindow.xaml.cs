@@ -31,6 +31,8 @@ public sealed partial class MainWindow : Window
             e.Handled = true;
         };
         Bar.KeyboardAccelerators.Add(shortcut);
+        Placement.SelectionChanged += (_, _) =>
+            Bar.QuickActionPlacement = (FluentX.TitleBar.WinUI.QuickActionPlacement)Placement.SelectedIndex;
         Bar.QuickAction.Click += (_, _) => Apply((current + 1) % names.Length);
         Bar.Search.QuerySubmitted += (_, args) =>
         {

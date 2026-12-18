@@ -9,7 +9,7 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        <fx:CommandBar x:Name="Bar">
+        <fx:CommandBar x:Name="Bar" QuickActionPlacement="BeforeMinimize">
             <fx:CommandBar.Tabs>
                 <TabControl Width="224" Height="36">
                     <TabControl.Template>
@@ -40,6 +40,16 @@
                     Checked="ChangeTabs" Unchecked="ChangeTabs"/>
                 <CheckBox x:Name="FullHeight" Content="Full-height tabs"
                     Checked="ChangeTabs" Unchecked="ChangeTabs"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                <TextBlock Text="Button position" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                <ComboBox x:Name="Placement" AutomationProperties.Name="Quick action placement"
+                    Width="210" SelectedIndex="0">
+                    <ComboBoxItem Content="Before Minimize"/>
+                    <ComboBoxItem Content="Left of search"/>
+                    <ComboBoxItem Content="Right of search"/>
+                    <ComboBoxItem Content="Hidden"/>
+                </ComboBox>
             </StackPanel>
         </StackPanel>
     </Grid>

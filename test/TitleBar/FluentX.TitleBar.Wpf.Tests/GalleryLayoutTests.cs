@@ -61,6 +61,43 @@ public sealed class GalleryLayoutTests
                 !Find("Full-height tabs")!.Current.IsEnabled, 5000));
             Assert.IsFalse(Find("Quick action")!.Current.IsOffscreen);
             Assert.IsFalse(Find("Search or run a command")!.Current.IsOffscreen);
+
+            void Position(string label)
+            {
+                var combo = Find("Quick action placement")!;
+                var popup = (ExpandCollapsePattern)combo.GetCurrentPattern(ExpandCollapsePattern.Pattern);
+                popup.Expand();
+                var condition = new AndCondition(
+                    new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem),
+                    new PropertyCondition(AutomationElement.NameProperty, label));
+                AutomationElement? item = null;
+                Assert.IsTrue(SpinWait.SpinUntil(() =>
+                    (item = combo.FindFirst(TreeScope.Descendants, condition)) != null, 3000), label);
+                ((SelectionItemPattern)item!.GetCurrentPattern(SelectionItemPattern.Pattern)).Select();
+                if (popup.Current.ExpandCollapseState == ExpandCollapseState.Expanded) popup.Collapse();
+            }
+
+            foreach (bool left in new[] { true, false })
+            {
+                Position(left ? "Left of search" : "Right of search");
+                Assert.IsTrue(SpinWait.SpinUntil(() =>
+                {
+                    if (Find("Quick action") is not { } visible || visible.Current.IsOffscreen) return false;
+                    var action = visible.Current.BoundingRectangle;
+                    if (Find("Search or run a command") is not { } box || box.Current.IsOffscreen) return false;
+                    var search = box.Current.BoundingRectangle;
+                    double gap = left ? search.Left - action.Right : action.Left - search.Right;
+                    return Math.Abs(gap - 8 * dpi / 96d) <= 1;
+                }, 3000));
+            }
+            Position("Hidden");
+            Assert.IsTrue(SpinWait.SpinUntil(() =>
+                Find("Quick action") is not { } button || button.Current.IsOffscreen, 3000));
+            Assert.IsTrue(SpinWait.SpinUntil(() => Find("Search or run a command")?.Current.IsOffscreen == false, 3000));
+            Position("Before Minimize");
+            Assert.IsTrue(SpinWait.SpinUntil(() => Find("Quick action")?.Current.IsOffscreen == false, 3000));
+            ((InvokePattern)Find("Quick action")!.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+            Assert.IsTrue(SpinWait.SpinUntil(() => Find("Title bar color set to Mint.") != null, 3000));
             noTabs.Toggle();
             CheckHeight(56);
             toggle.Toggle();

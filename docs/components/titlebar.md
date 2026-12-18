@@ -76,3 +76,23 @@ Both galleries start in System mode. Select Dark and Neutral for an untinted dar
 ## No tabs
 
 Use `<fx:CommandBar />` without setting `CommandBar.Tabs` for a title bar with search and the quick action alone. To temporarily hide existing tabs, set `Bar.Tabs!.Visibility = Visibility.Collapsed;` and restore with `Visibility.Visible`. Both galleries expose this as **No tabs** and keep the selected tab and height preference while hidden.
+
+## Quick action placement
+
+Set `QuickActionPlacement` in either framework. The default, `BeforeMinimize`, uses the native trailing area before the window controls. Windows may reserve extra drag space there.
+
+```xml
+<fx:CommandBar QuickActionPlacement="Hidden" />
+<fx:CommandBar QuickActionPlacement="LeftOfSearch" />
+<fx:CommandBar QuickActionPlacement="RightOfSearch" />
+<fx:CommandBar QuickActionPlacement="BeforeMinimize" />
+```
+
+The two search placements keep an 8 DIP gap next to the search field or its compact button. The same button moves between positions, so its command, icon and click subscriptions survive changes. Tabs are independent.
+
+```csharp
+Bar.QuickAction.Click += (_, _) => NewDocument();
+Bar.QuickActionPlacement = QuickActionPlacement.RightOfSearch;
+```
+
+Use the enum from the same namespace as your FluentX command bar. Try the **Button position** picker in either gallery.

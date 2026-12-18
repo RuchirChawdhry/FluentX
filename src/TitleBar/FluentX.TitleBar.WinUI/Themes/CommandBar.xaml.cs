@@ -14,13 +14,14 @@ public sealed partial class CommandBar : UserControl
         Loaded += (_, _) =>
         {
             UpdateCaption();
-            ArrangeSearch();
+            PlaceQuickAction();
         };
         // Theme resources also change when two contrast themes share the same ActualTheme.
         Chrome.RegisterPropertyChangedCallback(BackgroundProperty, (_, _) => UpdateCaption());
         ActualThemeChanged += (_, _) => UpdateCaption();
         SizeChanged += (_, _) => DispatcherQueue.TryEnqueue(ArrangeSearch);
         TabHost.SizeChanged += (_, _) => DispatcherQueue.TryEnqueue(ArrangeSearch);
+        TrailingHost.SizeChanged += (_, _) => DispatcherQueue.TryEnqueue(ArrangeSearch);
     }
 
     private bool showingPopup;
@@ -56,9 +57,10 @@ public sealed partial class CommandBar : UserControl
     private void ArrangeSearch()
     {
         if (!IsLoaded || showingPopup || ActualWidth <= 0) return;
-        double right = ActualWidth - ActionButton.TransformToVisual(this).TransformPoint(default).X + 8;
+        double right = ActualWidth - TrailingHost.TransformToVisual(this).TransformPoint(default).X;
         double left = TabHost.TransformToVisual(this).TransformPoint(default).X + TabHost.ActualWidth;
-        double width = CommandLayout.Width(ActualWidth, left, right);
+        double extra = QuickActionPlacement is QuickActionPlacement.LeftOfSearch or QuickActionPlacement.RightOfSearch ? 44 : 0;
+        double width = CommandLayout.Width(ActualWidth, left, right, extra);
         bool compact = width < 160;
         Compact.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
         SearchBox.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;

@@ -13,6 +13,7 @@ public sealed partial class CommandBar : UserControl
         Loaded += (_, _) => ArrangeSearch();
         SizeChanged += (_, _) => ArrangeSearch();
         TabHost.SizeChanged += (_, _) => ArrangeSearch();
+        TrailingHost.SizeChanged += (_, _) => ArrangeSearch();
     }
 
     private bool showingPopup;
@@ -55,18 +56,19 @@ public sealed partial class CommandBar : UserControl
     private void ArrangeSearch()
     {
         if (!IsLoaded || showingPopup || ActualWidth <= 0) return;
-        double right = ActualWidth - ActionButton.TranslatePoint(new Point(), this).X + 8;
+        double right = ActualWidth - TrailingHost.TranslatePoint(new Point(), this).X;
         double left = TabHost.TranslatePoint(new Point(), this).X + TabHost.ActualWidth;
-        double width = CommandLayout.Width(ActualWidth, left, right);
+        double extra = QuickActionPlacement is QuickActionPlacement.LeftOfSearch or QuickActionPlacement.RightOfSearch ? 44 : 0;
+        double width = CommandLayout.Width(ActualWidth, left, right, extra);
         bool compact = width < 160;
         Compact.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
         SearchBox.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
         if (compact) width = 36;
         SearchHost.Width = width;
         SearchBox.Width = width;
-        double offset = System.Math.Max(0, (ActualWidth - width) / 2 - left);
-        if (System.Math.Abs(SearchHost.Margin.Left - offset) > 0.5)
-            SearchHost.Margin = new Thickness(offset, 0, 0, 0);
+        double offset = System.Math.Max(0, (ActualWidth - width - extra) / 2 - left);
+        if (System.Math.Abs(CommandGroup.Margin.Left - offset) > 0.5)
+            CommandGroup.Margin = new Thickness(offset, 0, 0, 0);
     }
 
     public static readonly DependencyProperty FullHeightTabsProperty =
