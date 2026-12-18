@@ -1,0 +1,30 @@
+<Window x:Class="FluentX.Gallery.WinUI.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:fx="using:FluentX.TitleBar.WinUI"
+    Title="FluentX Gallery · WinUI" >
+    <Grid Background="#F6F7FB" RequestedTheme="Light">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="48"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <fx:CommandBar x:Name="Bar" Background="#DFE6FF">
+            <fx:CommandBar.Tabs>
+                <TabView x:Name="Tabs" Width="266" Height="44" IsAddTabButtonVisible="False">
+                    <TabViewItem Header="Overview" IsClosable="False"/>
+                    <TabViewItem Header="Commands" IsClosable="False"/>
+                </TabView>
+            </fx:CommandBar.Tabs>
+        </fx:CommandBar>
+        <StackPanel Grid.Row="1" Margin="48,52" HorizontalAlignment="Left">
+            <TextBlock Text="FLUENTX   /   WINUI" Foreground="#4458A8" FontWeight="SemiBold"/>
+            <TextBlock x:Name="Heading" Text="Title bar" FontSize="34" FontWeight="SemiBold" Margin="0,8,0,8"/>
+            <TextBlock x:Name="Hint" Text="Pick a color, or press the lightning button to cycle through the palette."/>
+            <StackPanel Orientation="Horizontal" Margin="0,24,0,0">
+                <Button Content="Iris" Background="#DFE6FF" Padding="20,8" Margin="0,0,8,0" Click="Pick"/>
+                <Button Content="Mint" Background="#CEF1E3" Padding="20,8" Margin="0,0,8,0" Click="Pick"/>
+                <Button Content="Peach" Background="#FFDFCE" Padding="20,8" Margin="0,0,8,0" Click="Pick"/>
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</Window>

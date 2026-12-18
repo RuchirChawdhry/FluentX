@@ -2,7 +2,7 @@
   <PropertyGroup>
     <ArtifactsPath>$(MSBuildThisFileDirectory).artifacts</ArtifactsPath>
     <UseArtifactsOutput>true</UseArtifactsOutput>
-    <TargetFramework>net10.0-windows10.0.28000.0</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
     <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
     <Nullable>enable</Nullable>
     <Deterministic>true</Deterministic>
@@ -14,3 +14,4 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 </Project>
+
