@@ -52,8 +52,13 @@ public sealed partial class MainWindow : Window
         Surface.RequestedTheme = DarkMode.IsChecked == true ? ElementTheme.Dark
             : LightMode.IsChecked == true ? ElementTheme.Light : ElementTheme.Default;
 
-    private void ChangeTabs(object sender, RoutedEventArgs args) =>
+    private void ChangeTabs(object sender, RoutedEventArgs args)
+    {
+        bool hide = NoTabs.IsChecked == true;
+        FullHeight.IsEnabled = !hide;
+        Bar.Tabs!.Visibility = hide ? Visibility.Collapsed : Visibility.Visible;
         Bar.FullHeightTabs = FullHeight.IsChecked == true;
+    }
 
     private void Pick(object sender, RoutedEventArgs args) =>
         Apply(System.Array.IndexOf(names, (string)((Button)sender).Content));

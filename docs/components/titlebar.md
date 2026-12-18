@@ -72,3 +72,7 @@ Use `Background="{ThemeResource IrisBrush}"` with Light, Default and HighContras
 The host owns any custom content inside Tabs. Use native control styles and semantic foreground resources so the selected tab, focus outlines and text remain visible in every contrast scheme.
 
 Both galleries start in System mode. Select Dark and Neutral for an untinted dark title bar, or pick a color independently of the theme. Light and Dark apply to the gallery only. Windows contrast themes take priority.
+
+## No tabs
+
+Use `<fx:CommandBar />` without setting `CommandBar.Tabs` for a title bar with search and the quick action alone. To temporarily hide existing tabs, set `Bar.Tabs!.Visibility = Visibility.Collapsed;` and restore with `Visibility.Visible`. Both galleries expose this as **No tabs** and keep the selected tab and height preference while hidden.

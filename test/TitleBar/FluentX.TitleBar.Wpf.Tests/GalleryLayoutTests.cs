@@ -54,6 +54,15 @@ public sealed class GalleryLayoutTests
             CheckHeight(standardHeight);
             toggle.Toggle();
             CheckHeight(56);
+            var noTabs = (TogglePattern)Find("No tabs")!.GetCurrentPattern(TogglePattern.Pattern);
+            noTabs.Toggle();
+            Assert.IsTrue(SpinWait.SpinUntil(() =>
+                (Find("Overview") is not { } overview || overview.Current.IsOffscreen) &&
+                !Find("Full-height tabs")!.Current.IsEnabled, 5000));
+            Assert.IsFalse(Find("Quick action")!.Current.IsOffscreen);
+            Assert.IsFalse(Find("Search or run a command")!.Current.IsOffscreen);
+            noTabs.Toggle();
+            CheckHeight(56);
             toggle.Toggle();
             CheckHeight(standardHeight);
         }

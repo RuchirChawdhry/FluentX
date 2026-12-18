@@ -83,8 +83,13 @@ public sealed partial class MainWindow : Wpf.Ui.Controls.FluentWindow
             ApplicationThemeManager.Apply(theme, Wpf.Ui.Controls.WindowBackdropType.None);
     }
 
-    private void ChangeTabs(object sender, RoutedEventArgs args) =>
+    private void ChangeTabs(object sender, RoutedEventArgs args)
+    {
+        bool hide = NoTabs.IsChecked == true;
+        FullHeight.IsEnabled = !hide;
+        Bar.Tabs!.Visibility = hide ? Visibility.Collapsed : Visibility.Visible;
         Bar.FullHeightTabs = FullHeight.IsChecked == true;
+    }
 
     private void Pick(object sender, RoutedEventArgs args) =>
         Apply(System.Array.IndexOf(names, (string)((Button)sender).Content));

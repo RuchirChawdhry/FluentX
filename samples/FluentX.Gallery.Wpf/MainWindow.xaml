@@ -36,6 +36,8 @@
                 <RadioButton Content="System" IsChecked="True" Margin="0,0,16,0" Checked="ChangeTheme"/>
                 <RadioButton x:Name="LightMode" Content="Light" Margin="0,0,16,0" Checked="ChangeTheme"/>
                 <RadioButton x:Name="DarkMode" Content="Dark" Margin="0,0,24,0" Checked="ChangeTheme"/>
+                <CheckBox x:Name="NoTabs" Content="No tabs" Margin="0,0,16,0"
+                    Checked="ChangeTabs" Unchecked="ChangeTabs"/>
                 <CheckBox x:Name="FullHeight" Content="Full-height tabs"
                     Checked="ChangeTabs" Unchecked="ChangeTabs"/>
             </StackPanel>
