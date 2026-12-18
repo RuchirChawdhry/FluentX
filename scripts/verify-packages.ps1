@@ -1,0 +1,21 @@
+param([string]$Configuration = 'Debug')
+$ErrorActionPreference = 'Stop'
+$root = Resolve-Path "$PSScriptRoot/.."
+$feed = Resolve-Path "$root/.artifacts/package/$Configuration"
+foreach ($ui in 'Wpf', 'WinUI') {
+    $name = "FluentX.Gallery.$ui"
+    $dir = "$root/.artifacts/consumers/$ui"
+    New-Item -ItemType Directory -Force $dir | Out-Null
+    Copy-Item "$root/samples/$name/*.xaml*" $dir -Force
+    $source = Get-Content "$root/samples/$name/$name.csproj" -Raw
+    $project = "$dir/Consumer.$ui.csproj"
+    $package = "FluentX.TitleBar.$ui"
+    $version = (Select-Xml -Path "$root/Directory.Build.props" -XPath '//Version').Node.InnerText
+    $source -replace '<ProjectReference .+?/>', "<PackageReference Include=`"$package`" VersionOverride=`"$version`" />" |
+        Set-Content $project
+    $hash = (Get-FileHash "$feed/$package.$version.nupkg").Hash.Substring(0, 12)
+    dotnet build $project --artifacts-path "$root/.artifacts/smoke" -c $Configuration -p:RestoreAdditionalProjectSources="$feed" -p:RestoreFallbackFolders="$HOME/.nuget/packages" -p:RestorePackagesPath="$root/.artifacts/consumer-packages/$hash"
+    if ($LASTEXITCODE) { throw "$ui consumer failed" }
+}
+
+
