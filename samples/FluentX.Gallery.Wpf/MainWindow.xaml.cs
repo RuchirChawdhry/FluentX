@@ -21,7 +21,7 @@ public sealed partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         SystemThemeWatcher.Watch(this, Wpf.Ui.Controls.WindowBackdropType.None);
         UpdatePalette(ApplicationThemeManager.GetAppTheme(), default);
         Bar.SetResourceReference(BackgroundProperty, "IrisBrush");
-        Closed += (_, _) =>
+        Closing += (_, _) =>
         {
             ApplicationThemeManager.Changed -= UpdatePalette;
             SystemThemeWatcher.UnWatch(this);
