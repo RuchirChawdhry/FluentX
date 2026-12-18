@@ -68,6 +68,11 @@ jobs:
           } while ($wait.Elapsed.TotalSeconds -lt 45)
           throw "No gallery window appeared with title '$title'"
 
+      - name: Center gallery fully inside the runner desktop
+        env:
+          GALLERY_HWND: ${{ steps.gallery.outputs.hwnd }}
+        run: ./scripts/position-gallery-window.ps1 -WindowHandle $env:GALLERY_HWND
+
       - name: Capture the gallery window
         id: screenshot
         uses: RuchirChawdhry/ci-workflows/actions/capture-screenshot@130df7c5f4e8a288e5dc18f950beee09ee82aa1e
