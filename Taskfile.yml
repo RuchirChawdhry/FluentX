@@ -1,0 +1,38 @@
+version: '3'
+
+vars:
+  CONFIG: '{{default "Debug" .CONFIG}}'
+  FILTER: '{{default "FullyQualifiedName~TitleBar" .FILTER}}'
+
+tasks:
+  default:
+    cmds: [task --list]
+  build:
+    desc: Build both components, galleries and tests
+    cmds:
+      - dotnet build FluentX.slnx -c {{.CONFIG}}
+  test:
+    desc: Run both title bar suites without building
+    cmds:
+      - task: test:wpf
+      - task: test:winui
+  test:wpf:
+    desc: Run WPF tests without building
+    cmds:
+      - dotnet test test/TitleBar/FluentX.TitleBar.Wpf.Tests --no-build -c {{.CONFIG}} --results-directory .artifacts/test/Wpf --filter "{{.FILTER}}"
+  test:winui:
+    desc: Run WinUI tests without building
+    cmds:
+      - dotnet test test/TitleBar/FluentX.TitleBar.WinUI.Tests --no-build -c {{.CONFIG}} --results-directory .artifacts/test/WinUI --filter "{{.FILTER}}"
+  pack:
+    desc: Package the existing binaries
+    cmds:
+      - dotnet pack FluentX.slnx --no-build -c {{.CONFIG}}
+  gallery:wpf:
+    desc: Launch the built WPF sample
+    cmds:
+      - dotnet run --no-build -c {{.CONFIG}} --project samples/FluentX.Gallery.Wpf
+  gallery:winui:
+    desc: Launch the built WinUI sample
+    cmds:
+      - dotnet run --no-build -c {{.CONFIG}} --project samples/FluentX.Gallery.WinUI
