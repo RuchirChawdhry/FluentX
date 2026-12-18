@@ -238,6 +238,27 @@ public sealed class GalleryLayoutTests
             }
             Toggle("Quick action button");
             Check(0, false, false, false);
+
+            Toggle("Quick action button");
+            Choose(window, "Quick action placement", "Left of search");
+            Toggle("No tabs");
+            Assert.IsTrue(SpinWait.SpinUntil(() => Find("Overview")?.Current.IsOffscreen == false, 3000));
+            AutomationElement? Add() => framework == "Wpf" ? Find("New tab") :
+                window.FindFirst(TreeScope.Descendants,
+                    new PropertyCondition(AutomationElement.AutomationIdProperty, "AddButton"));
+            Assert.IsTrue(SpinWait.SpinUntil(() => Add()?.Current.IsOffscreen == false, 3000));
+            ((InvokePattern)Add()!.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+            Assert.IsTrue(SpinWait.SpinUntil(() =>
+            {
+                if (Find("Tab 1") == null || Add() is not { } add ||
+                    Find("Quick action") is not { } action || Find("Search commands") is not { } compact ||
+                    compact.Current.IsOffscreen) return false;
+                var button = action.Current.BoundingRectangle;
+                var search = compact.Current.BoundingRectangle;
+                report = $"add={add.Current.BoundingRectangle} action={button} compact={search}";
+                return add.Current.BoundingRectangle.Right <= button.Left &&
+                    Near(search.Left - button.Right, 8 * scale) && Near(search.Width, 36 * scale);
+            }, 5000), $"Compact layout {framework}: {report}");
         });
 
     private static void WithGallery(string framework, Action<AutomationElement, uint> check)

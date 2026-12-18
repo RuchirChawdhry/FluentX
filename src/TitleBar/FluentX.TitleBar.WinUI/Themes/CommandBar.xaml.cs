@@ -61,7 +61,14 @@ public sealed partial class CommandBar : UserControl
         // The native TitleBar centers within the space between its headers.
         // Transfer spare space across the group while preserving its desired width.
         double x = CommandInput.TransformToVisual(this).TransformPoint(default).X;
-        double delta = (ActualWidth - CommandInput.ActualWidth) / 2 - x;
+        double left = LeadingGroup.TransformToVisual(this).TransformPoint(default).X +
+            LeadingGroup.ActualWidth + BeforeSearch.ActualWidth;
+        double right = TrailingHost.TransformToVisual(this).TransformPoint(default).X -
+            AfterSearch.ActualWidth - CommandInput.ActualWidth;
+        // In compact mode a long tab strip can extend beyond the ideal center.
+        double target = System.Math.Clamp((ActualWidth - CommandInput.ActualWidth) / 2,
+            left, System.Math.Max(left, right));
+        double delta = target - x;
         if (System.Math.Abs(delta) <= 0.5) return;
         double offset = System.Math.Clamp(CommandGroup.Margin.Left + delta,
             -ActualWidth, ActualWidth);
