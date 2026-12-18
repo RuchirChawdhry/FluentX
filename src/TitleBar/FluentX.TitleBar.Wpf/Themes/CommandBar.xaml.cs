@@ -6,11 +6,22 @@ namespace FluentX.TitleBar.Desktop;
 
 public sealed partial class CommandBar : UserControl
 {
+    private readonly TitleBarMetrics metrics = new();
+
     public CommandBar()
     {
         InitializeComponent();
+        Chrome.Height = LeadingGroup.Height = metrics.Height;
+        LeadingGroup.Margin = new Thickness(metrics.Outer, 0, 0, 0);
+        LogoArea.Margin = new Thickness(0, 0, metrics.Gap, 0);
+        LogoContent.Margin = new Thickness(metrics.Gap, 0, metrics.Gap, 0);
+        LogoChevron.Margin = new Thickness(metrics.CompactGap, 0, 0, 0);
+        BeforeSearch.SizeChanged += (_, _) => ArrangeSearch();
+        AfterSearch.SizeChanged += (_, _) => ArrangeSearch();
+        AddButton.Width = AddButton.Height = metrics.Control;
+        AddButton.Margin = new Thickness(metrics.CompactGap, 0, metrics.CompactGap, 0);
         InitializeLogo();
-        Loaded += (_, _) => ArrangeSearch();
+        Loaded += (_, _) => PlaceQuickAction();
         SizeChanged += (_, _) => ArrangeSearch();
         LeadingGroup.SizeChanged += (_, _) => ArrangeSearch();
         TrailingHost.SizeChanged += (_, _) => ArrangeSearch();
@@ -26,14 +37,15 @@ public sealed partial class CommandBar : UserControl
         if (!IsLoaded || !IsCommandBarVisible || ActualWidth <= 0) return;
         double right = ActualWidth - TrailingHost.TranslatePoint(new Point(), this).X;
         double left = LeadingGroup.TranslatePoint(new Point(), this).X + LeadingGroup.ActualWidth;
-        double extra = EffectivePlacement is QuickActionPlacement.LeftOfSearch or QuickActionPlacement.RightOfSearch ? 44 : 0;
-        double width = CommandLayout.Width(ActualWidth, left, right, extra);
-        bool compact = width < 160;
-        if (compact) width = 36;
+        double before = BeforeSearch.ActualWidth;
+        double after = AfterSearch.ActualWidth;
+        double width = CommandLayout.Width(ActualWidth, left + before, right + after, metrics.Section, metrics.Maximum);
+        bool compact = width < metrics.Minimum;
+        if (compact) width = metrics.Control;
         CommandInput.HostWidth = ActualWidth;
         CommandInput.Width = width;
         CommandInput.SetCompact(compact);
-        double offset = System.Math.Max(0, (ActualWidth - width - extra) / 2 - left);
+        double offset = System.Math.Max(0, (ActualWidth - width) / 2 - left - before);
         if (System.Math.Abs(CommandGroup.Margin.Left - offset) > 0.5)
             CommandGroup.Margin = new Thickness(offset, 0, 0, 0);
     }

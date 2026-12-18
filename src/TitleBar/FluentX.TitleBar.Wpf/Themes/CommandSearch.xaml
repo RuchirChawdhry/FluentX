@@ -4,9 +4,9 @@
     xmlns:local="clr-namespace:FluentX.TitleBar.Desktop"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
     <Grid x:Name="SearchHost">
-        <ui:AutoSuggestBox x:Name="SearchBox" Height="36" AutomationProperties.Name="Search or run a command" VerticalAlignment="Center"
+        <ui:AutoSuggestBox x:Name="SearchBox" AutomationProperties.Name="Search or run a command" VerticalAlignment="Center"
             PlaceholderText="Search commands"/>
-        <Button x:Name="Compact" Visibility="Collapsed" Width="36" Height="36"
+        <Button x:Name="Compact" Padding="0" VerticalAlignment="Center" Visibility="Collapsed"
             AutomationProperties.Name="Search commands">
             <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE721;"/>
         </Button>

@@ -7,10 +7,21 @@ namespace FluentX.TitleBar.WinUI;
 
 public sealed partial class CommandBar : UserControl
 {
+    private readonly TitleBarMetrics metrics = new();
+
     public CommandBar()
     {
         InitializeComponent();
+        Chrome.Height = LeadingGroup.Height = metrics.Height;
+        LeadingGroup.Margin = new Thickness(metrics.Outer, 0, 0, 0);
+        LogoArea.Margin = new Thickness(0, 0, metrics.Gap, 0);
+        LogoContent.Margin = new Thickness(metrics.Gap, 0, metrics.Gap, 0);
+        LogoChevron.Margin = new Thickness(metrics.CompactGap, 0, 0, 0);
+        Chrome.Resources["TitleBarExpandedHeight"] = metrics.Height;
+        BeforeSearch.SizeChanged += (_, _) => DispatcherQueue.TryEnqueue(ArrangeSearch);
+        AfterSearch.SizeChanged += (_, _) => DispatcherQueue.TryEnqueue(ArrangeSearch);
         InitializeLogo();
+        CommandGroup.LayoutUpdated += (_, _) => CenterSearch();
         Loaded += (_, _) =>
         {
             UpdateCaption();
@@ -34,13 +45,28 @@ public sealed partial class CommandBar : UserControl
         if (!IsLoaded || !IsCommandBarVisible || ActualWidth <= 0) return;
         double right = ActualWidth - TrailingHost.TransformToVisual(this).TransformPoint(default).X;
         double left = LeadingGroup.TransformToVisual(this).TransformPoint(default).X + LeadingGroup.ActualWidth;
-        double extra = EffectivePlacement is QuickActionPlacement.LeftOfSearch or QuickActionPlacement.RightOfSearch ? 44 : 0;
-        double width = CommandLayout.Width(ActualWidth, left, right, extra);
-        bool compact = width < 160;
-        if (compact) width = 36;
+        double before = BeforeSearch.ActualWidth;
+        double after = AfterSearch.ActualWidth;
+        double width = CommandLayout.Width(ActualWidth, left + before, right + after, metrics.Section, metrics.Maximum);
+        bool compact = width < metrics.Minimum;
+        if (compact) width = metrics.Control;
         CommandInput.HostWidth = ActualWidth;
         CommandInput.Width = width;
         CommandInput.SetCompact(compact);
+    }
+
+    private void CenterSearch()
+    {
+        if (!IsLoaded || !IsCommandBarVisible || CommandInput.ActualWidth <= 0) return;
+        // The native TitleBar centers within the space between its headers.
+        // Transfer spare space across the group while preserving its desired width.
+        double x = CommandInput.TransformToVisual(this).TransformPoint(default).X;
+        double delta = (ActualWidth - CommandInput.ActualWidth) / 2 - x;
+        if (System.Math.Abs(delta) <= 0.5) return;
+        double offset = System.Math.Clamp(CommandGroup.Margin.Left + delta,
+            -ActualWidth, ActualWidth);
+        if (offset != CommandGroup.Margin.Left)
+            CommandGroup.Margin = new Thickness(offset, 0, -offset, 0);
     }
 
     public static readonly DependencyProperty FullHeightTabsProperty =

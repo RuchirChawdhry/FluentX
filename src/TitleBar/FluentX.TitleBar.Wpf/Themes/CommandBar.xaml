@@ -14,18 +14,18 @@
                 </Style.Triggers>
             </Style>
         </Grid.Style>
-        <ui:TitleBar x:Name="Chrome" HorizontalContentAlignment="Left" VerticalContentAlignment="Center" Height="56" Background="Transparent">
+        <ui:TitleBar x:Name="Chrome" HorizontalContentAlignment="Left" VerticalContentAlignment="Center" Background="Transparent">
             <ui:TitleBar.Header>
-                <StackPanel x:Name="LeadingGroup" Orientation="Horizontal" Height="56" Margin="12,0,0,0">
-                    <Grid x:Name="LogoArea" Visibility="Collapsed" VerticalAlignment="Center" Margin="0,0,6,0">
+                <StackPanel x:Name="LeadingGroup" Orientation="Horizontal">
+                    <Grid x:Name="LogoArea" Visibility="Collapsed" VerticalAlignment="Center">
                         <Button x:Name="LogoButton" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                             Background="Transparent" BorderThickness="0" Padding="0" MinWidth="0"
                             Click="OnLogoClick" AutomationProperties.Name="Application menu"/>
                         <StackPanel Orientation="Horizontal" IsHitTestVisible="False" VerticalAlignment="Center"
-                            HorizontalAlignment="Center" Margin="8,0">
+                            HorizontalAlignment="Center" x:Name="LogoContent">
                             <ContentControl x:Name="LogoHost" VerticalAlignment="Center" IsTabStop="False"/>
                             <TextBlock x:Name="LogoChevron" FontFamily="Segoe Fluent Icons" FontSize="10"
-                                VerticalAlignment="Center" Margin="6,0,0,0" Text="&#xE70D;"/>
+                                VerticalAlignment="Center" Text="&#xE70D;"/>
                         </StackPanel>
                     </Grid>
                     <ContentControl x:Name="TabHost" VerticalAlignment="Bottom">
@@ -33,14 +33,14 @@
                             <Style TargetType="TabControl" BasedOn="{StaticResource {x:Type TabControl}}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding FullHeightTabs, RelativeSource={RelativeSource AncestorType=local:CommandBar}}" Value="True">
-                                        <Setter Property="MinHeight" Value="56"/>
+                                        <Setter Property="MinHeight" Value="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=local:CommandBar}}"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
                             <Style TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding FullHeightTabs, RelativeSource={RelativeSource AncestorType=local:CommandBar}}" Value="True">
-                                        <Setter Property="MinHeight" Value="56"/>
+                                        <Setter Property="MinHeight" Value="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=local:CommandBar}}"/>
                                         <Setter Property="Template">
                                             <Setter.Value>
                                                 <ControlTemplate TargetType="TabItem">
@@ -71,14 +71,14 @@
                             </Style>
                         </ContentControl.Resources>
                     </ContentControl>
-                    <Button Width="32" Height="32" Padding="0"
+                    <Button x:Name="AddButton" Padding="0"
                         Background="Transparent" BorderThickness="0" Click="AddTab"
                         ToolTip="New tab" AutomationProperties.Name="New tab">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                 <Setter Property="Visibility" Value="Collapsed"/>
                                 <Setter Property="VerticalAlignment" Value="Bottom"/>
-                                <Setter Property="Margin" Value="4,0,4,2"/>
+
                                 <Style.Triggers>
                                     <MultiDataTrigger>
                                         <MultiDataTrigger.Conditions>
@@ -89,7 +89,6 @@
                                     </MultiDataTrigger>
                                     <DataTrigger Binding="{Binding FullHeightTabs, ElementName=Root}" Value="True">
                                         <Setter Property="VerticalAlignment" Value="Center"/>
-                                        <Setter Property="Margin" Value="4,0"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -108,7 +107,7 @@
             </ui:TitleBar.CenterContent>
             <ui:TitleBar.TrailingContent>
                 <Grid x:Name="TrailingHost">
-                    <local:QuickActionButton x:Name="ActionButton" Margin="8,0,12,0"/>
+                    <local:QuickActionButton x:Name="ActionButton"/>
                 </Grid>
             </ui:TitleBar.TrailingContent>
         </ui:TitleBar>

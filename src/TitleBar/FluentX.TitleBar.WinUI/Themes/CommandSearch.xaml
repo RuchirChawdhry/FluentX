@@ -3,9 +3,9 @@
     xmlns:local="using:FluentX.TitleBar.WinUI"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid x:Name="SearchHost">
-        <AutoSuggestBox x:Name="SearchBox" Height="36" AutomationProperties.Name="Search or run a command" VerticalAlignment="Center"
+        <AutoSuggestBox x:Name="SearchBox" AutomationProperties.Name="Search or run a command" VerticalAlignment="Center"
             PlaceholderText="Search commands" QueryIcon="Find"/>
-        <Button x:Name="Compact" Visibility="Collapsed" Width="36" Height="36"
+        <Button x:Name="Compact" Padding="0" VerticalAlignment="Center" Visibility="Collapsed"
             AutomationProperties.Name="Search commands">
             <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE721;"/>
         </Button>

@@ -12,10 +12,13 @@ public sealed partial class QuickActionButton : Button
 {
     public QuickActionButton()
     {
-        Width = Height = 36;
+        var metrics = new TitleBarMetrics();
+        Width = Height = metrics.Control;
+        Padding = new Thickness(0);
+        VerticalAlignment = VerticalAlignment.Center;
         Content = new TextBlock
         {
-            FontSize = 16,
+            FontSize = metrics.Icon,
             Text = "\uE945",
 #if FLUENTX_WINUI
             FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Segoe Fluent Icons")
@@ -100,8 +103,8 @@ public sealed partial class CommandBar
             previous.Children.Remove(ActionButton);
             host.Children.Add(ActionButton);
         }
-        ActionButton.Margin = host == BeforeSearch ? new Thickness(0, 0, 8, 0)
-            : new Thickness(8, 0, host == TrailingHost ? 12 : 0, 0);
+        ActionButton.Margin = host == BeforeSearch ? new Thickness(0, 0, metrics.Gap, 0)
+            : new Thickness(metrics.Gap, 0, host == TrailingHost ? metrics.Outer : 0, 0);
 
         ArrangeSearch();
     }

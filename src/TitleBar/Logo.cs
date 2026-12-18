@@ -74,7 +74,7 @@ public sealed partial class CommandBar
         LogoArea.Visibility = Logo is null ? Visibility.Collapsed : Visibility.Visible;
         bool interactive = LogoLeftClick != LogoBehavior.None || LogoRightClick != LogoBehavior.None;
         LogoButton.Visibility = interactive ? Visibility.Visible : Visibility.Collapsed;
-        LogoArea.MinHeight = 36;
+        LogoArea.MinHeight = metrics.Control;
         LogoChevron.Visibility = LogoLeftClick == LogoBehavior.Menu ? Visibility.Visible : Visibility.Collapsed;
         bool menu = LogoLeftClick == LogoBehavior.Menu || LogoRightClick == LogoBehavior.Menu;
 #if FLUENTX_WINUI

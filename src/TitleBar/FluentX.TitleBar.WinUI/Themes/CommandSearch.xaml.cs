@@ -6,9 +6,13 @@ namespace FluentX.TitleBar.WinUI;
 
 public sealed partial class CommandSearch : UserControl
 {
+    private readonly TitleBarMetrics metrics = new();
+    private bool isCompact;
+
     public CommandSearch()
     {
         InitializeComponent();
+        SearchBox.Height = Compact.Width = Compact.Height = metrics.Control;
         Compact.Click += (_, _) => FocusSearch(HostWidth);
     }
 
@@ -19,6 +23,7 @@ public sealed partial class CommandSearch : UserControl
 
     internal void SetCompact(bool compact)
     {
+        isCompact = compact;
         if (activePopup != null) return;
         Compact.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
         SearchBox.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
@@ -38,7 +43,7 @@ public sealed partial class CommandSearch : UserControl
         }
 
         SearchHost.Children.Remove(SearchBox);
-        SearchBox.Width = System.Math.Clamp((availableWidth ?? ActualWidth) - 64, 160, 440);
+        SearchBox.Width = metrics.PopupWidth(availableWidth ?? ActualWidth);
         SearchBox.Visibility = Visibility.Visible;
         var flyout = activePopup = new Flyout { Content = SearchBox };
         flyout.Closed += (_, _) =>
@@ -53,6 +58,6 @@ public sealed partial class CommandSearch : UserControl
     {
         activePopup = null;
         SearchHost.Children.Add(SearchBox);
-        SetCompact(Width == 36);
+        SetCompact(isCompact);
     }
 }

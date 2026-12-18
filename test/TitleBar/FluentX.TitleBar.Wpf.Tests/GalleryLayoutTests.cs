@@ -90,30 +90,15 @@ public sealed class GalleryLayoutTests
             Assert.IsFalse(Find("Quick action")!.Current.IsOffscreen);
             Assert.IsFalse(Find("Search or run a command")!.Current.IsOffscreen);
 
-            void Choose(string control, string label)
-            {
-                var combo = Find(control)!;
-                var popup = (ExpandCollapsePattern)combo.GetCurrentPattern(ExpandCollapsePattern.Pattern);
-                popup.Expand();
-                var condition = new AndCondition(
-                    new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem),
-                    new PropertyCondition(AutomationElement.NameProperty, label));
-                AutomationElement? item = null;
-                Assert.IsTrue(SpinWait.SpinUntil(() =>
-                    (item = combo.FindFirst(TreeScope.Descendants, condition)) != null, 3000), label);
-                ((SelectionItemPattern)item!.GetCurrentPattern(SelectionItemPattern.Pattern)).Select();
-                if (popup.Current.ExpandCollapseState == ExpandCollapseState.Expanded) popup.Collapse();
-            }
-
-            void Position(string label) => Choose("Quick action placement", label);
-            Choose("Logo left click", "Left · None");
-            Choose("Logo right click", "Right · None");
+            void Position(string label) => Choose(window, "Quick action placement", label);
+            Choose(window, "Logo left click", "Left · None");
+            Choose(window, "Logo right click", "Right · None");
             Assert.IsTrue(SpinWait.SpinUntil(() =>
                 Find("Application menu")?.Current.IsOffscreen != false &&
                 Find("Application logo")?.Current.IsOffscreen != false, 3000));
-            Choose("Logo left click", "Left · Action");
+            Choose(window, "Logo left click", "Left · Action");
             Assert.IsTrue(SpinWait.SpinUntil(() => Find("Application logo")?.Current.IsOffscreen == false, 3000));
-            Choose("Logo right click", "Right · Menu");
+            Choose(window, "Logo right click", "Right · Menu");
             Assert.IsTrue(SpinWait.SpinUntil(() => Find("Application menu")?.Current.IsOffscreen == false, 3000));
 
             foreach (bool left in new[] { true, false })
@@ -174,6 +159,85 @@ public sealed class GalleryLayoutTests
             Check(true, false);
             Toggle("Quick action button");
             Check(true, true);
+        });
+
+    private static void Choose(AutomationElement window, string control, string label)
+    {
+        var combo = window.FindFirst(TreeScope.Descendants,
+            new PropertyCondition(AutomationElement.NameProperty, control))!;
+        var popup = (ExpandCollapsePattern)combo.GetCurrentPattern(ExpandCollapsePattern.Pattern);
+        popup.Expand();
+        var condition = new AndCondition(
+            new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem),
+            new PropertyCondition(AutomationElement.NameProperty, label));
+        AutomationElement? item = null;
+        Assert.IsTrue(SpinWait.SpinUntil(() =>
+            (item = combo.FindFirst(TreeScope.Descendants, condition)) != null, 3000), label);
+        ((SelectionItemPattern)item!.GetCurrentPattern(SelectionItemPattern.Pattern)).Select();
+        if (popup.Current.ExpandCollapseState == ExpandCollapseState.Expanded) popup.Collapse();
+    }
+
+    [TestMethod]
+    [DataRow("Wpf")]
+    [DataRow("WinUI")]
+    public void TitleBarAlignment(string framework) =>
+        WithGallery(framework, (window, dpi) =>
+        {
+            AutomationElement? Find(string label) => window.FindFirst(TreeScope.Descendants,
+                new PropertyCondition(AutomationElement.NameProperty, label));
+            double scale = dpi / 96d;
+            bool Near(double a, double b) => Math.Abs(a - b) <= Math.Max(1, scale);
+            void Toggle(string name) => ((TogglePattern)Find(name)!.GetCurrentPattern(TogglePattern.Pattern)).Toggle();
+            string report = "";
+            void Check(int side, bool tabs, bool full, bool actionVisible)
+            {
+                Assert.IsTrue(SpinWait.SpinUntil(() =>
+                {
+                    if (Find("Search or run a command") is not { } box || box.Current.IsOffscreen ||
+                        Find("Application menu") is not { } logo) return false;
+                    var search = box.Current.BoundingRectangle;
+                    var menu = logo.Current.BoundingRectangle;
+                    var frame = window.Current.BoundingRectangle;
+                    double center = search.Top + search.Height / 2;
+                    report = $"frame={frame} search={search} logo={menu}";
+                    if (!Near(search.Left + search.Width / 2, frame.Left + frame.Width / 2) ||
+                        !Near(center, menu.Top + menu.Height / 2)) return false;
+                    var button = Find("Quick action");
+                    if ((button?.Current.IsOffscreen == false) != actionVisible) return false;
+                    double first = search.Left;
+                    if (actionVisible)
+                    {
+                        var action = button!.Current.BoundingRectangle;
+                        report += $" action={action}";
+                        double gap = side < 0 ? search.Left - action.Right : action.Left - search.Right;
+                        if (!Near(center, action.Top + action.Height / 2) || gap < 0 ||
+                            (side != 0 && !Near(gap, 8 * scale))) return false;
+                        first = Math.Min(first, action.Left);
+                        if (Find("Minimize") is { } caption && action.Right > caption.Current.BoundingRectangle.Left)
+                            return false;
+                    }
+                    if (!tabs) return Find("Overview")?.Current.IsOffscreen != false;
+                    if (Find("Overview") is not { } tab || Find("Commands") is not { } next) return false;
+                    var bounds = tab.Current.BoundingRectangle;
+                    report += $" tab={bounds}";
+                    return menu.Right <= bounds.Left && next.Current.BoundingRectangle.Right <= first &&
+                        Near(bounds.Bottom, center + 28 * scale) &&
+                        (!full || Near(bounds.Top, center - 28 * scale));
+                }, 5000), $"{framework}, placement {side}, tabs {tabs}, full {full}, action {actionVisible}: {report}");
+            }
+
+            Check(0, true, false, true);
+            Toggle("Full-height tabs");
+            Check(0, true, true, true);
+            Toggle("No tabs");
+            Check(0, false, false, true);
+            foreach (int side in new[] { -1, 1 })
+            {
+                Choose(window, "Quick action placement", side < 0 ? "Left of search" : "Right of search");
+                Check(side, false, false, true);
+            }
+            Toggle("Quick action button");
+            Check(0, false, false, false);
         });
 
     private static void WithGallery(string framework, Action<AutomationElement, uint> check)

@@ -205,3 +205,28 @@ private void NewTab(object sender, RoutedEventArgs args)
 ```
 
 For a bound tab strip, add the new document to your source collection instead. In the galleries, toggle **New tab button** to preview either layout. WinUI provides native close buttons. WPF supports middle-click or Ctrl+W for tabs created with the plus button and mouse-wheel scrolling for overflow.
+
+## Layout resources
+
+Both packages read optional Double values from Application.Resources when controls are
+constructed. Use x:Double in WinUI or sys:Double (System in mscorlib) in WPF.
+Values are in DIPs. Set overrides before creating the window. Existing instances do
+not reload them. Keep control height within the bar and minimum width below maximum.
+
+| Key | Default |
+| --- | ---: |
+| FluentXTitleBarHeight | 56 |
+| FluentXTitleBarControlHeight | 36 |
+| FluentXTitleBarIconSize | 16 |
+| FluentXTitleBarOuterPadding | 12 |
+| FluentXTitleBarControlSpacing | 8 |
+| FluentXTitleBarCompactSpacing | 4 |
+| FluentXTitleBarSectionSpacing | 16 |
+| FluentXCommandBarMinWidth | 160 |
+| FluentXCommandBarMaxWidth | 440 |
+
+The search field reserves each adjacent action host's measured width. Its center
+tracks the window center independently of which side contains the action. Native
+caption buttons and the WinUI minimum drag area retain platform sizing. Use
+`task test:wpf FILTER=FullyQualifiedName~GalleryLayoutTests.TitleBarAlignment`
+after building the two galleries and the WPF desktop test project.
