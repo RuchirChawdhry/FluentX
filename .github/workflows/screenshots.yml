@@ -10,7 +10,7 @@ jobs:
   capture:
     name: Capture ${{ matrix.label }} gallery
     runs-on: windows-2025
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -76,13 +76,21 @@ jobs:
           window-hwnd: ${{ steps.gallery.outputs.hwnd }}
           app-pid: ${{ steps.gallery.outputs.pid }}
           expected-title: FluentX Gallery · ${{ matrix.label }}
-          output: .artifacts/screenshots/fluentx-${{ matrix.slug }}.png
+          output: .artifacts/screenshots/${{ matrix.slug }}/overview.png
 
-      - name: Upload screenshot
+      - name: Capture gallery states with WinApp
+        env:
+          GALLERY_HWND: ${{ steps.gallery.outputs.hwnd }}
+          GALLERY_PID: ${{ steps.gallery.outputs.pid }}
+        run: |
+          ./scripts/capture-gallery-states.ps1 -WindowHandle $env:GALLERY_HWND `
+            -AppProcessId $env:GALLERY_PID -OutputDirectory '.artifacts/screenshots/${{ matrix.slug }}'
+
+      - name: Upload screenshots
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fluentx-screenshot-${{ matrix.slug }}
-          path: ${{ steps.screenshot.outputs.path }}
+          path: .artifacts/screenshots/${{ matrix.slug }}/*.png
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14
@@ -97,3 +105,48 @@ jobs:
           if ($app -and $app.Path -eq $env:GALLERY_EXE) {
             Stop-Process -InputObject $app -ErrorAction SilentlyContinue
           }
+
+  publish:
+    name: Open screenshot update PR
+    if: github.ref == 'refs/heads/main'
+    needs: capture
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: fluentx-screenshot-wpf
+          path: screenshots/gallery/wpf
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: fluentx-screenshot-winui
+          path: screenshots/gallery/winui
+      - name: Commit PNGs and open a PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for gallery in wpf winui; do
+            test -s "screenshots/gallery/$gallery/overview.png"
+            test -s "screenshots/gallery/$gallery/logo-menu.png"
+          done
+
+          git add -- screenshots/gallery
+          if git diff --cached --quiet; then
+            echo 'Screenshots are unchanged. No PR needed.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          branch="automation/gallery-screenshots-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branch"
+          git commit -m 'docs: refresh FluentX gallery screenshots'
+          git push origin "HEAD:refs/heads/$branch"
+          gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
+            --title 'Refresh FluentX gallery screenshots' \
+            --body "WinApp captures for the WPF and WinUI galleries. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"

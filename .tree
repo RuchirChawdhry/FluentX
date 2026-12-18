@@ -30,6 +30,7 @@ samples/FluentX.Gallery.Wpf/App.xaml.cs
 samples/FluentX.Gallery.Wpf/FluentX.Gallery.Wpf.csproj
 samples/FluentX.Gallery.Wpf/MainWindow.xaml
 samples/FluentX.Gallery.Wpf/MainWindow.xaml.cs
+scripts/capture-gallery-states.ps1
 scripts/tools.ps1
 scripts/verify-packages.ps1
 src/TitleBar/CommandLayout.cs
