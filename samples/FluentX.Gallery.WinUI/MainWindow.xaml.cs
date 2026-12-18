@@ -13,6 +13,7 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        InitializeInspector();
         // AppWindow.Resize takes physical pixels, while the gallery design uses DIPs.
         var hwnd = new Windows.Win32.Foundation.HWND(WinRT.Interop.WindowNative.GetWindowHandle(this));
         uint dpi = Windows.Win32.PInvoke.GetDpiForWindow(hwnd);

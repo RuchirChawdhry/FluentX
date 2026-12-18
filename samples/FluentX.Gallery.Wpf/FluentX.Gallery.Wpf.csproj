@@ -4,6 +4,7 @@
     <OutputType>WinExe</OutputType>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../LayoutInspector.cs" Link="LayoutInspector.cs" />
     <ProjectReference Include="../../src/TitleBar/FluentX.TitleBar.Wpf/FluentX.TitleBar.Wpf.csproj" />
     <PackageReference Include="WPF-UI" />
   </ItemGroup>

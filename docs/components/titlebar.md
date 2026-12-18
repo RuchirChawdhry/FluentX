@@ -230,3 +230,27 @@ tracks the window center independently of which side contains the action. Native
 caption buttons and the WinUI minimum drag area retain platform sizing. Use
 `task test:wpf FILTER=FullyQualifiedName~GalleryLayoutTests.TitleBarAlignment`
 after building the two galleries and the WPF desktop test project.
+
+## Inspecting a running gallery
+
+Build the affected gallery first. Run `task gallery:wpf:inspect` or
+`task gallery:winui:inspect` to launch without rebuilding. Toggle **Layout inspector**
+in either gallery to switch it on or off. The canvas ignores pointer input and
+is compiled only into the samples. It samples layout while enabled and redraws
+when geometry or the selected layers change.
+
+- **Bounds** outlines the rendered controls. The upper ruler gives width × height
+  in DIPs. Gray marks caption space. Red flags a center or bottom-edge deviation
+  greater than one DIP. The plus button follows the tab strip center.
+- **Centers** marks the bar's horizontal and vertical axes in pink.
+- **Gaps** measures horizontal edge-to-edge space in gold. Negative values in
+  red are overlaps. Check native template insets before changing control margins.
+  WinUI reserves a minimum drag region between its right header and captions.
+- **Insets** shades margins amber and control padding violet. Nested template
+  spacing may contribute additional gaps.
+- **Input regions** shows WinUI caption and passthrough rectangles reported by
+  InputNonClientPointerSource in green and blue. WPF uses managed drag handlers,
+  so green is candidate drag space and blue shows control bounds. This display
+  cannot establish that a particular pixel accepts a drag or a click.
+- **Grid** adds a 4 or 8 DIP reference grid. Screen Ruler reports physical pixels.
+  Multiply DIPs by the display scale when comparing the two.

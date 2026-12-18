@@ -47,8 +47,20 @@
                 </TabControl>
             </fx:CommandBar.Tabs>
         </fx:CommandBar>
-        <StackPanel Grid.Row="1" Margin="36,32" HorizontalAlignment="Left">
-            <TextBlock Text="FLUENTX   /   WPF" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" FontWeight="SemiBold"/>
+        <StackPanel Grid.Row="1" x:Name="Settings" Margin="36,32" HorizontalAlignment="Left">
+            <StackPanel x:Name="Layers" Orientation="Horizontal" Visibility="Collapsed" Margin="0,0,0,8">
+                <CheckBox x:Name="BoundsLayer" Content="Bounds" IsChecked="True"/>
+                <CheckBox x:Name="AxesLayer" Content="Centers" IsChecked="True" Margin="12,0,0,0"/>
+                <CheckBox x:Name="SpacingLayer" Content="Gaps" IsChecked="True" Margin="12,0,0,0"/>
+                <CheckBox x:Name="InsetsLayer" Content="Insets" Margin="12,0,0,0"/>
+                <CheckBox x:Name="RegionsLayer" Content="Input regions" Margin="12,0,0,0"/>
+                <ComboBox x:Name="GridStep" AutomationProperties.Name="Guide grid" SelectedIndex="0" Margin="16,0,0,0">
+                    <ComboBoxItem Content="Grid off"/>
+                    <ComboBoxItem Content="4 DIP"/>
+                    <ComboBoxItem Content="8 DIP"/>
+                </ComboBox>
+            </StackPanel>
+            <TextBlock x:Name="Brand" Text="FLUENTX   /   WPF" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" FontWeight="SemiBold"/>
             <TextBlock x:Name="Heading" Text="Title bar" FontSize="28" FontWeight="SemiBold" Margin="0,8,0,8"/>
             <TextBlock x:Name="Hint" TextWrapping="Wrap" Text="Pick a color, or press the lightning button to cycle through the palette."/>
             <StackPanel Orientation="Horizontal" Margin="0,24,0,0">
@@ -70,6 +82,7 @@
             <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                 <CheckBox x:Name="ShowSearch" Content="Command bar" IsChecked="True" Margin="0,0,24,0"/>
                 <CheckBox x:Name="ShowAction" Content="Quick action button" IsChecked="True"/>
+                <CheckBox x:Name="Inspect" Content="Layout inspector" Margin="24,0,0,0"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                 <TextBlock Text="Button position" VerticalAlignment="Center" Margin="0,0,16,0"/>
@@ -93,5 +106,6 @@
                 </ComboBox>
             </StackPanel>
         </StackPanel>
+        <Canvas x:Name="Guides" Grid.RowSpan="2" IsHitTestVisible="False"/>
     </Grid>
 </ui:FluentWindow>

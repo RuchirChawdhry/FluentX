@@ -2,6 +2,8 @@ param([string]$Configuration = 'Debug')
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path "$PSScriptRoot/.."
 $feed = Resolve-Path "$root/.artifacts/package/$Configuration"
+New-Item -ItemType Directory -Force "$root/.artifacts/consumers" | Out-Null
+Copy-Item "$root/samples/LayoutInspector.cs" "$root/.artifacts/consumers/" -Force
 foreach ($ui in 'Wpf', 'WinUI') {
     $name = "FluentX.Gallery.$ui"
     $dir = "$root/.artifacts/consumers/$ui"

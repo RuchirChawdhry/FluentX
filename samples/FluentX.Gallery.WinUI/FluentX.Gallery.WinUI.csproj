@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants>$(DefineConstants);FLUENTX_WINUI</DefineConstants>
     <UseWinUI>true</UseWinUI>
     <WindowsPackageType>None</WindowsPackageType>
     <PlatformTarget>x64</PlatformTarget>
@@ -9,6 +10,7 @@
     <WindowsAppSDKSelfContained Condition="'$(FluentXScreenshotBuild)' == 'true'">true</WindowsAppSDKSelfContained>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../LayoutInspector.cs" Link="LayoutInspector.cs" />
     <PackageReference Include="Microsoft.Windows.CsWin32" PrivateAssets="all" />
     <ProjectReference Include="../../src/TitleBar/FluentX.TitleBar.WinUI/FluentX.TitleBar.WinUI.csproj" />
     <PackageReference Include="Microsoft.WindowsAppSDK" />

@@ -18,6 +18,7 @@ public sealed partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     public MainWindow()
     {
         InitializeComponent();
+        InitializeInspector();
         ApplicationThemeManager.Changed += UpdatePalette;
         SystemThemeWatcher.Watch(this, Wpf.Ui.Controls.WindowBackdropType.None);
         UpdatePalette(ApplicationThemeManager.GetAppTheme(), default);
