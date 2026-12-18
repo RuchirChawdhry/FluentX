@@ -15,8 +15,21 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        AppWindow.Resize(new Windows.Graphics.SizeInt32(1040, 580));
+        AppWindow.Resize(new Windows.Graphics.SizeInt32(980, 400));
         Bar.Attach(this);
+        AppWindow.TitleBar.ButtonForegroundColor = Microsoft.UI.Colors.Black;
+        AppWindow.TitleBar.ButtonInactiveForegroundColor = Microsoft.UI.Colors.DimGray;
+        var shortcut = new Microsoft.UI.Xaml.Input.KeyboardAccelerator
+        {
+            Key = Windows.System.VirtualKey.K,
+            Modifiers = Windows.System.VirtualKeyModifiers.Control
+        };
+        shortcut.Invoked += (_, e) =>
+        {
+            Bar.FocusSearch();
+            e.Handled = true;
+        };
+        Bar.KeyboardAccelerators.Add(shortcut);
         Bar.QuickAction.Click += (_, _) => Apply((current + 1) % names.Length);
         Bar.Search.QuerySubmitted += (_, args) =>
         {

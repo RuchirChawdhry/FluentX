@@ -14,6 +14,15 @@ public sealed partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     public MainWindow()
     {
         InitializeComponent();
+        PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key == System.Windows.Input.Key.K &&
+                System.Windows.Input.Keyboard.Modifiers == System.Windows.Input.ModifierKeys.Control)
+            {
+                Bar.FocusSearch();
+                e.Handled = true;
+            }
+        };
         Bar.QuickAction.Click += (_, _) => Apply((current + 1) % names.Length);
         Bar.Search.QuerySubmitted += (_, args) =>
         {
@@ -42,5 +51,3 @@ public sealed partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         Hint.Text = $"Title bar color set to {names[index]}.";
     }
 }
-
-

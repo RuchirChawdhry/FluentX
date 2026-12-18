@@ -6,7 +6,68 @@ namespace FluentX.TitleBar.Desktop;
 
 public sealed partial class CommandBar : UserControl
 {
-    public CommandBar() => InitializeComponent();
+    public CommandBar()
+    {
+        InitializeComponent();
+        Compact.Click += (_, _) => FocusSearch();
+        Loaded += (_, _) => ArrangeSearch();
+        SizeChanged += (_, _) => ArrangeSearch();
+        TabHost.SizeChanged += (_, _) => ArrangeSearch();
+    }
+
+    private bool showingPopup;
+
+    public void FocusSearch()
+    {
+        if (Compact.Visibility != Visibility.Visible || showingPopup)
+        {
+            SearchBox.Focus();
+            return;
+        }
+
+        showingPopup = true;
+        SearchHost.Children.Remove(SearchBox);
+        SearchBox.Width = System.Math.Clamp(ActualWidth - 64, 160, 440);
+        SearchBox.Visibility = Visibility.Visible;
+        var popup = new System.Windows.Controls.Primitives.Popup
+        {
+            PlacementTarget = Compact,
+            Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom,
+            StaysOpen = false,
+            Child = SearchBox
+        };
+        popup.Closed += (_, _) =>
+        {
+            popup.Child = null;
+            RestoreSearch();
+        };
+        popup.IsOpen = true;
+        SearchBox.Focus();
+    }
+
+    private void RestoreSearch()
+    {
+        showingPopup = false;
+        SearchHost.Children.Add(SearchBox);
+        ArrangeSearch();
+    }
+
+    private void ArrangeSearch()
+    {
+        if (!IsLoaded || showingPopup || ActualWidth <= 0) return;
+        double right = ActualWidth - ActionButton.TranslatePoint(new Point(), this).X + 8;
+        double left = TabHost.TranslatePoint(new Point(), this).X + TabHost.ActualWidth;
+        double width = CommandLayout.Width(ActualWidth, left, right);
+        bool compact = width < 160;
+        Compact.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
+        SearchBox.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+        if (compact) width = 36;
+        SearchHost.Width = width;
+        SearchBox.Width = width;
+        double offset = System.Math.Max(0, (ActualWidth - width) / 2 - left);
+        if (System.Math.Abs(SearchHost.Margin.Left - offset) > 0.5)
+            SearchHost.Margin = new Thickness(offset, 0, 0, 0);
+    }
 
     public UIElement? Tabs
     {
@@ -17,5 +78,3 @@ public sealed partial class CommandBar : UserControl
     public SearchControl Search => SearchBox;
     public Button QuickAction => ActionButton;
 }
-
-

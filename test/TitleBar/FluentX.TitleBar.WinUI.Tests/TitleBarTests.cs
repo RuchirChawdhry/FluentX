@@ -7,6 +7,16 @@ namespace FluentX.Tests.WinUI;
 public sealed class TitleBarTests
 {
     [TestMethod]
+    [DataRow(1000, 180, 180, 440)]
+    [DataRow(800, 150, 180, 416)]
+    [DataRow(540, 130, 160, 196)]
+    [DataRow(400, 130, 160, 56)]
+    public void ReservesBothSides(int window, int left, int right, int expected)
+    {
+        Assert.AreEqual((double)expected, FluentX.TitleBar.CommandLayout.Width(window, left, right));
+    }
+
+    [TestMethod]
     public void AcceptsNativeTabs()
     {
         var tabs = typeof(Bar).GetProperty(nameof(Bar.Tabs))!;
@@ -21,3 +31,4 @@ public sealed class TitleBarTests
         Assert.IsNotNull(typeof(Bar).GetProperty(nameof(Bar.QuickAction))!.PropertyType.GetEvent("Click"));
     }
 }
+

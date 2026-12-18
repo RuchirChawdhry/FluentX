@@ -3,24 +3,29 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:fx="clr-namespace:FluentX.TitleBar.Desktop;assembly=FluentX.TitleBar.Wpf"
-    Title="FluentX Gallery · Wpf" Width="1040" Height="580" ExtendsContentIntoTitleBar="True">
-    <Grid Background="#F6F7FB">
+    Title="FluentX Gallery · WPF" Width="980" Height="400" ExtendsContentIntoTitleBar="True">
+    <Grid Background="#FAFAFA">
         <Grid.RowDefinitions>
-            <RowDefinition Height="48"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         <fx:CommandBar x:Name="Bar" Background="#DFE6FF">
             <fx:CommandBar.Tabs>
-                <TabControl Width="266" Height="44">
-                    <TabItem Header="Overview"/>
-                    <TabItem Header="Commands"/>
+                <TabControl Width="224" Height="36">
+                    <TabControl.Template>
+                        <ControlTemplate TargetType="TabControl">
+                            <TabPanel IsItemsHost="True"/>
+                        </ControlTemplate>
+                    </TabControl.Template>
+                    <TabItem Width="110" Height="36" Header="Overview"/>
+                    <TabItem Width="110" Height="36" Header="Commands"/>
                 </TabControl>
             </fx:CommandBar.Tabs>
         </fx:CommandBar>
-        <StackPanel Grid.Row="1" Margin="48,52" HorizontalAlignment="Left">
+        <StackPanel Grid.Row="1" Margin="36,32" HorizontalAlignment="Left">
             <TextBlock Text="FLUENTX   /   WPF" Foreground="#4458A8" FontWeight="SemiBold"/>
-            <TextBlock x:Name="Heading" Text="Title bar" FontSize="34" FontWeight="SemiBold" Margin="0,8,0,8"/>
-            <TextBlock x:Name="Hint" Text="Pick a color, or press the lightning button to cycle through the palette."/>
+            <TextBlock x:Name="Heading" Text="Title bar" FontSize="28" FontWeight="SemiBold" Margin="0,8,0,8"/>
+            <TextBlock x:Name="Hint" TextWrapping="Wrap" Text="Pick a color, or press the lightning button to cycle through the palette."/>
             <StackPanel Orientation="Horizontal" Margin="0,24,0,0">
                 <Button Content="Iris" Background="#DFE6FF" Padding="20,8" Margin="0,0,8,0" Click="Pick"/>
                 <Button Content="Mint" Background="#CEF1E3" Padding="20,8" Margin="0,0,8,0" Click="Pick"/>
@@ -29,5 +34,3 @@
         </StackPanel>
     </Grid>
 </ui:FluentWindow>
-
-
