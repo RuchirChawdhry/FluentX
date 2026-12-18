@@ -17,6 +17,16 @@ public sealed class TitleBarTests
     }
 
     [TestMethod]
+    public void FullHeightIsBindable()
+    {
+        var option = typeof(Bar).GetProperty(nameof(Bar.FullHeightTabs))!;
+        Assert.AreEqual(typeof(bool), option.PropertyType);
+        Assert.IsTrue(option.CanWrite);
+        Assert.AreEqual(typeof(Microsoft.UI.Xaml.DependencyProperty),
+            typeof(Bar).GetField(nameof(Bar.FullHeightTabsProperty))!.FieldType);
+    }
+
+    [TestMethod]
     public void AcceptsNativeTabs()
     {
         var tabs = typeof(Bar).GetProperty(nameof(Bar.Tabs))!;

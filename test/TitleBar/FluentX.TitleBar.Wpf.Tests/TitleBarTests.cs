@@ -36,6 +36,27 @@ public sealed class TitleBarTests
         Assert.AreSame(bar.Background, surface.Background);
     }
 
+    [STATestMethod]
+    public void FullHeightIsOptInAndReversible()
+    {
+        var item = new System.Windows.Controls.TabItem { Header = "Project", Height = 36 };
+        var tabs = new System.Windows.Controls.TabControl { Height = 36, Items = { item } };
+        var bar = new Bar { Tabs = tabs };
+        bar.Resources.MergedDictionaries.Add(new global::Wpf.Ui.Markup.ThemesDictionary());
+        bar.Resources.MergedDictionaries.Add(new global::Wpf.Ui.Markup.ControlsDictionary());
+        bar.Search.Visibility = System.Windows.Visibility.Collapsed;
+        Assert.IsFalse(bar.FullHeightTabs);
+        bar.FullHeightTabs = true;
+        bar.Measure(new System.Windows.Size(900, 56));
+        bar.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        Assert.AreEqual(56d, tabs.MinHeight);
+        Assert.AreEqual(56d, item.MinHeight);
+        bar.FullHeightTabs = false;
+        Assert.AreEqual(0d, tabs.MinHeight);
+        Assert.AreEqual(36d, item.Height);
+        Assert.AreSame(tabs, bar.Tabs);
+    }
+
     [TestMethod]
     public void AcceptsNativeTabs()
     {

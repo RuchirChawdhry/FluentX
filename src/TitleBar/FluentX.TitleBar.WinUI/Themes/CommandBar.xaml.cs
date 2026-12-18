@@ -67,10 +67,103 @@ public sealed partial class CommandBar : UserControl
         SearchBox.Width = width;
     }
 
+    public static readonly DependencyProperty FullHeightTabsProperty =
+        DependencyProperty.Register(nameof(FullHeightTabs), typeof(bool), typeof(CommandBar),
+            new PropertyMetadata(false, (sender, _) => ((CommandBar)sender).UpdateTabs()));
+
+    public bool FullHeightTabs
+    {
+        get => (bool)GetValue(FullHeightTabsProperty);
+        set => SetValue(FullHeightTabsProperty, value);
+    }
+
     public UIElement? Tabs
     {
         get => TabHost.Content as UIElement;
-        set => TabHost.Content = value;
+        set
+        {
+            RestoreTabs();
+            TabHost.Content = value;
+            UpdateTabs();
+        }
+    }
+
+    private readonly System.Collections.Generic.Dictionary<FrameworkElement, Style?> originalStyles = new();
+
+    private void RestoreTabs()
+    {
+        if (Tabs is TabView view)
+        {
+            view.TabItemsChanged -= TabsChanged;
+            view.Loaded -= TabsLoaded;
+        }
+        foreach (var element in originalStyles.Keys) RestoreStyle(element);
+        originalStyles.Clear();
+    }
+
+    private readonly System.Collections.Generic.HashSet<TabViewItem> squareHeaders = new();
+
+    private void RestoreStyle(FrameworkElement element)
+    {
+        if (element is TabViewItem tab && squareHeaders.Remove(tab))
+            tab.Resources.Remove("OverlayCornerRadius");
+        if (originalStyles[element] is { } style) element.Style = style;
+        else element.ClearValue(StyleProperty);
+    }
+
+    private void UpdateTabs()
+    {
+        RestoreTabs();
+        if (!FullHeightTabs || Tabs is not TabView view) return;
+
+        ApplyStyle(view, new Setter(MinHeightProperty, Chrome.Height),
+            new Setter(PaddingProperty, new Thickness(0)));
+        view.TabItemsChanged += TabsChanged;
+        view.Loaded += TabsLoaded;
+        StyleHeaders(view);
+    }
+
+    private void TabsLoaded(object sender, RoutedEventArgs args) => StyleHeaders((TabView)sender);
+
+    private void TabsChanged(TabView sender, Windows.Foundation.Collections.IVectorChangedEventArgs args) =>
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (FullHeightTabs && sender == Tabs) StyleHeaders(sender);
+        });
+
+    private void StyleHeaders(TabView view)
+    {
+        var removed = new System.Collections.Generic.HashSet<FrameworkElement>(originalStyles.Keys);
+        removed.Remove(view);
+        foreach (var item in view.TabItems)
+        {
+            if ((item as TabViewItem ?? view.ContainerFromItem(item) as TabViewItem) is not { } tab) continue;
+            if (removed.Remove(tab)) continue;
+
+            // WinUI computes the selected outline from this resource independently of CornerRadius.
+            if (!tab.Resources.ContainsKey("OverlayCornerRadius"))
+            {
+                tab.Resources["OverlayCornerRadius"] = new CornerRadius(0);
+                squareHeaders.Add(tab);
+            }
+            ApplyStyle(tab, new Setter(MinHeightProperty, Chrome.Height),
+                new Setter(CornerRadiusProperty, new CornerRadius(0)),
+                new Setter(BorderThicknessProperty, new Thickness(0, 0, 1, 0)),
+                new Setter(HorizontalContentAlignmentProperty, HorizontalAlignment.Center));
+        }
+        foreach (var element in removed)
+        {
+            RestoreStyle(element);
+            originalStyles.Remove(element);
+        }
+    }
+
+    private void ApplyStyle(FrameworkElement element, params Setter[] setters)
+    {
+        originalStyles.Add(element, element.ReadLocalValue(StyleProperty) as Style);
+        var style = new Style(element.GetType()) { BasedOn = element.Style };
+        foreach (var setter in setters) style.Setters.Add(setter);
+        element.Style = style;
     }
 
     public SearchControl Search => SearchBox;

@@ -43,6 +43,9 @@ public sealed partial class MainWindow : Window
         };
     }
 
+    private void ChangeTabs(object sender, RoutedEventArgs args) =>
+        Bar.FullHeightTabs = FullHeight.IsChecked == true;
+
     private void Pick(object sender, RoutedEventArgs args) =>
         Apply(System.Array.IndexOf(names, (string)((Button)sender).Content));
 

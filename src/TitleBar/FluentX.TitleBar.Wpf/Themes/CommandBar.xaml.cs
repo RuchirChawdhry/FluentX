@@ -69,6 +69,16 @@ public sealed partial class CommandBar : UserControl
             SearchHost.Margin = new Thickness(offset, 0, 0, 0);
     }
 
+    public static readonly DependencyProperty FullHeightTabsProperty =
+        DependencyProperty.Register(nameof(FullHeightTabs), typeof(bool), typeof(CommandBar),
+            new PropertyMetadata(false));
+
+    public bool FullHeightTabs
+    {
+        get => (bool)GetValue(FullHeightTabsProperty);
+        set => SetValue(FullHeightTabsProperty, value);
+    }
+
     public UIElement? Tabs
     {
         get => TabHost.Content as UIElement;

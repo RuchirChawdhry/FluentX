@@ -32,6 +32,12 @@ Install FluentX.TitleBar.WinUI. Declare `xmlns:fx="using:FluentX.TitleBar.WinUI"
 </fx:CommandBar>
 ```
 
+## Tab height
+
+The default is a bottom-aligned tab strip. Set `FullHeightTabs="True"` on `fx:CommandBar` for square tabs that fill the 56-DIP title bar. Both gallery apps include a **Full-height tabs** checkbox. Change `Bar.FullHeightTabs` at runtime to switch without replacing the tab collection or changing selection.
+
+Use the native TabControl with a header-only TabPanel in WPF, or TabView in WinUI as shown above. Full height uses the native styles and minimum heights. Local custom templates, styles and explicit size constraints can override the defaults. Other custom UIElement content remains host-controlled.
+
 ## Commands and color
 
 Use an Auto first row for the 56-DIP bar. Windows controls native caption dimensions. Set Background to a brush in XAML or code. Choose colors with adequate caption contrast. Use the native control events in either framework.

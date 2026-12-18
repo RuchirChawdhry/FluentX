@@ -25,6 +25,8 @@
                 <Button x:Name="Mint" Content="Mint" Background="{ThemeResource MintBrush}" Padding="20,8" Margin="0,0,8,0" Click="Pick"/>
                 <Button x:Name="Peach" Content="Peach" Background="{ThemeResource PeachBrush}" Padding="20,8" Margin="0,0,8,0" Click="Pick"/>
             </StackPanel>
+            <CheckBox x:Name="FullHeight" Content="Full-height tabs" Margin="0,16,0,0"
+                Checked="ChangeTabs" Unchecked="ChangeTabs"/>
         </StackPanel>
     </Grid>
 </Window>

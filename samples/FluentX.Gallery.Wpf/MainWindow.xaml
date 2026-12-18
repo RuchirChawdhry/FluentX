@@ -31,6 +31,8 @@
                 <Button Content="Mint" Background="{DynamicResource MintBrush}" Padding="20,8" Margin="0,0,8,0" Click="Pick"/>
                 <Button Content="Peach" Background="{DynamicResource PeachBrush}" Padding="20,8" Margin="0,0,8,0" Click="Pick"/>
             </StackPanel>
+            <CheckBox x:Name="FullHeight" Content="Full-height tabs" Margin="0,16,0,0"
+                Checked="ChangeTabs" Unchecked="ChangeTabs"/>
         </StackPanel>
     </Grid>
 </ui:FluentWindow>
