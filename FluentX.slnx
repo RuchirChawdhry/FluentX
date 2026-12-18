@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="src/TitleBar/FluentX.TitleBar.Wpf/FluentX.TitleBar.Wpf.csproj" />
+  <Project Path="test/TitleBar/FluentX.TitleBar.Wpf.Tests/FluentX.TitleBar.Wpf.Tests.csproj" />
+  <Project Path="samples/FluentX.Gallery.Wpf/FluentX.Gallery.Wpf.csproj" />
+  <Project Path="src/TitleBar/FluentX.TitleBar.WinUI/FluentX.TitleBar.WinUI.csproj" />
+  <Project Path="test/TitleBar/FluentX.TitleBar.WinUI.Tests/FluentX.TitleBar.WinUI.Tests.csproj" />
+  <Project Path="samples/FluentX.Gallery.WinUI/FluentX.Gallery.WinUI.csproj" />
+</Solution>

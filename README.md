@@ -2,4 +2,4 @@
 
 # FluentX
 
-Created in [T3 Code](https://t3.codes).
+Opinionated XAML components for Windows desktop apps. Choose FluentX.TitleBar.Wpf or FluentX.TitleBar.WinUI. See [the integration guide](docs/components/titlebar.md).

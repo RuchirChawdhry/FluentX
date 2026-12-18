@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <UseWPF>true</UseWPF>
+    <OutputType>WinExe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/TitleBar/FluentX.TitleBar.Wpf/FluentX.TitleBar.Wpf.csproj" />
+    <PackageReference Include="WPF-UI" />
+  </ItemGroup>
+</Project>

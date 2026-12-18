@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <UseWPF>true</UseWPF>
+    <IsPackable>true</IsPackable>
+    <Description>Tall Wpf title bar with tabs, command search and a quick action.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../../../README.md" Pack="true" PackagePath="/" />
+    <PackageReference Include="WPF-UI" />
+  </ItemGroup>
+</Project>
