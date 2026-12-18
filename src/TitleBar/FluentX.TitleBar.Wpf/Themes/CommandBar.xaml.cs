@@ -9,10 +9,11 @@ public sealed partial class CommandBar : UserControl
     public CommandBar()
     {
         InitializeComponent();
+        InitializeLogo();
         Compact.Click += (_, _) => FocusSearch();
         Loaded += (_, _) => ArrangeSearch();
         SizeChanged += (_, _) => ArrangeSearch();
-        TabHost.SizeChanged += (_, _) => ArrangeSearch();
+        LeadingGroup.SizeChanged += (_, _) => ArrangeSearch();
         TrailingHost.SizeChanged += (_, _) => ArrangeSearch();
     }
 
@@ -57,7 +58,7 @@ public sealed partial class CommandBar : UserControl
     {
         if (!IsLoaded || showingPopup || ActualWidth <= 0) return;
         double right = ActualWidth - TrailingHost.TranslatePoint(new Point(), this).X;
-        double left = TabHost.TranslatePoint(new Point(), this).X + TabHost.ActualWidth;
+        double left = LeadingGroup.TranslatePoint(new Point(), this).X + LeadingGroup.ActualWidth;
         double extra = QuickActionPlacement is QuickActionPlacement.LeftOfSearch or QuickActionPlacement.RightOfSearch ? 44 : 0;
         double width = CommandLayout.Width(ActualWidth, left, right, extra);
         bool compact = width < 160;

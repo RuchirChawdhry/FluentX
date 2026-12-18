@@ -10,6 +10,7 @@ public sealed partial class CommandBar : UserControl
     public CommandBar()
     {
         InitializeComponent();
+        InitializeLogo();
         Compact.Click += (_, _) => FocusSearch();
         Loaded += (_, _) =>
         {
@@ -20,7 +21,7 @@ public sealed partial class CommandBar : UserControl
         Chrome.RegisterPropertyChangedCallback(BackgroundProperty, (_, _) => UpdateCaption());
         ActualThemeChanged += (_, _) => UpdateCaption();
         SizeChanged += (_, _) => DispatcherQueue.TryEnqueue(ArrangeSearch);
-        TabHost.SizeChanged += (_, _) => DispatcherQueue.TryEnqueue(ArrangeSearch);
+        LeadingGroup.SizeChanged += (_, _) => DispatcherQueue.TryEnqueue(ArrangeSearch);
         TrailingHost.SizeChanged += (_, _) => DispatcherQueue.TryEnqueue(ArrangeSearch);
     }
 
@@ -58,7 +59,7 @@ public sealed partial class CommandBar : UserControl
     {
         if (!IsLoaded || showingPopup || ActualWidth <= 0) return;
         double right = ActualWidth - TrailingHost.TransformToVisual(this).TransformPoint(default).X;
-        double left = TabHost.TransformToVisual(this).TransformPoint(default).X + TabHost.ActualWidth;
+        double left = LeadingGroup.TransformToVisual(this).TransformPoint(default).X + LeadingGroup.ActualWidth;
         double extra = QuickActionPlacement is QuickActionPlacement.LeftOfSearch or QuickActionPlacement.RightOfSearch ? 44 : 0;
         double width = CommandLayout.Width(ActualWidth, left, right, extra);
         bool compact = width < 160;

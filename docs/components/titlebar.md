@@ -96,3 +96,56 @@ Bar.QuickActionPlacement = QuickActionPlacement.RightOfSearch;
 ```
 
 Use the enum from the same namespace as your FluentX command bar. Try the **Button position** picker in either gallery.
+
+## Application logo and menu
+
+Omit `Logo` to keep the original layout. Supply a visual such as an image, path or text mark to place it before the tabs. The logo stays visible when the tabs are hidden. Both click settings default to `None`, which leaves the logo decorative with no focusable button.
+
+```xml
+<fx:CommandBar>
+    <fx:CommandBar.Logo>
+        <Image Source="Assets/Logo.png" Width="20" Height="20" />
+    </fx:CommandBar.Logo>
+</fx:CommandBar>
+```
+
+Choose `None`, `Menu` or `Action` independently for `LogoLeftClick` and `LogoRightClick`. Use `Menu` with a native `LogoMenu`. A chevron indicates a left-click menu. Enter and Space activate the focused button, and the context gesture uses the right-click setting.
+
+### WinUI 3
+
+```xml
+<fx:CommandBar x:Name="Bar" LogoLeftClick="Menu" LogoRightClick="Action">
+    <fx:CommandBar.Logo>
+        <TextBlock Text="F" FontWeight="Bold" FontSize="18"/>
+    </fx:CommandBar.Logo>
+    <fx:CommandBar.LogoMenu>
+        <MenuFlyout>
+            <MenuFlyoutSubItem Text="File">
+                <MenuFlyoutItem Text="Open" Click="OpenFile"/>
+            </MenuFlyoutSubItem>
+        </MenuFlyout>
+    </fx:CommandBar.LogoMenu>
+</fx:CommandBar>
+```
+
+### WPF
+
+Use the same settings and logo with a WPF menu inside the command bar.
+
+```xml
+<fx:CommandBar.LogoMenu>
+    <ContextMenu>
+        <MenuItem Header="File">
+            <MenuItem Header="Open" Click="OpenFile"/>
+        </MenuItem>
+    </ContextMenu>
+</fx:CommandBar.LogoMenu>
+```
+
+Handle `LogoInvoked` for a left action and `LogoRightInvoked` for a right action. The gallery uses a left action to toggle tabs and a right action to cycle the palette. To swap the menu and custom action at runtime, use the enum in your framework's command bar namespace.
+
+```csharp
+Bar.LogoLeftClick = LogoBehavior.Action;
+Bar.LogoRightClick = LogoBehavior.Menu;
+Bar.LogoInvoked += (_, _) => OpenWorkspace();
+```

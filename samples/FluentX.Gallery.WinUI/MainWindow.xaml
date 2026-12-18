@@ -8,7 +8,28 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        <fx:CommandBar x:Name="Bar" QuickActionPlacement="BeforeMinimize">
+        <fx:CommandBar x:Name="Bar" QuickActionPlacement="BeforeMinimize"
+            LogoLeftClick="Menu" LogoRightClick="Menu">
+            <fx:CommandBar.Logo>
+                <TextBlock Text="F" FontSize="19" FontWeight="Bold" FontStyle="Italic"/>
+            </fx:CommandBar.Logo>
+            <fx:CommandBar.LogoMenu>
+                <MenuFlyout>
+                    <MenuFlyoutSubItem Text="File">
+                        <MenuFlyoutItem Text="Close window" Click="CloseWindow"/>
+                    </MenuFlyoutSubItem>
+                    <MenuFlyoutSubItem Text="Edit">
+                        <MenuFlyoutItem Text="Search commands" Click="FocusCommands"/>
+                    </MenuFlyoutSubItem>
+                    <MenuFlyoutSubItem Text="View">
+                        <MenuFlyoutItem Text="Toggle tabs" Click="ToggleTabs"/>
+                        <MenuFlyoutItem Text="Next title bar color" Click="NextColor"/>
+                    </MenuFlyoutSubItem>
+                    <MenuFlyoutSubItem Text="Help">
+                        <MenuFlyoutItem Text="Keyboard shortcuts" Click="ShowShortcuts"/>
+                    </MenuFlyoutSubItem>
+                </MenuFlyout>
+            </fx:CommandBar.LogoMenu>
             <fx:CommandBar.Tabs>
                 <TabView x:Name="Tabs" Width="224" Height="40" IsAddTabButtonVisible="False">
                     <TabViewItem Header="Overview" IsClosable="False"/>
@@ -43,6 +64,17 @@
                     <ComboBoxItem Content="Left of search"/>
                     <ComboBoxItem Content="Right of search"/>
                     <ComboBoxItem Content="Hidden"/>
+                </ComboBox>
+                <TextBlock Text="Logo" VerticalAlignment="Center" Margin="24,0,12,0"/>
+                <ComboBox x:Name="LeftLogo" AutomationProperties.Name="Logo left click" Width="144" SelectedIndex="1">
+                    <ComboBoxItem Content="Left · None"/>
+                    <ComboBoxItem Content="Left · Menu"/>
+                    <ComboBoxItem Content="Left · Action"/>
+                </ComboBox>
+                <ComboBox x:Name="RightLogo" AutomationProperties.Name="Logo right click" Width="144" SelectedIndex="1" Margin="8,0,0,0">
+                    <ComboBoxItem Content="Right · None"/>
+                    <ComboBoxItem Content="Right · Menu"/>
+                    <ComboBoxItem Content="Right · Action"/>
                 </ComboBox>
             </StackPanel>
         </StackPanel>

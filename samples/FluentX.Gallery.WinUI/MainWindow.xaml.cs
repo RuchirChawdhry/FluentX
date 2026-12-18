@@ -1,3 +1,4 @@
+using LogoBehavior = FluentX.TitleBar.WinUI.LogoBehavior;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Data;
@@ -31,6 +32,10 @@ public sealed partial class MainWindow : Window
             e.Handled = true;
         };
         Bar.KeyboardAccelerators.Add(shortcut);
+        LeftLogo.SelectionChanged += (_, _) => Bar.LogoLeftClick = (LogoBehavior)LeftLogo.SelectedIndex;
+        RightLogo.SelectionChanged += (_, _) => Bar.LogoRightClick = (LogoBehavior)RightLogo.SelectedIndex;
+        Bar.LogoInvoked += (_, _) => NoTabs.IsChecked = NoTabs.IsChecked != true;
+        Bar.LogoRightInvoked += (_, _) => Apply((current + 1) % names.Length);
         Placement.SelectionChanged += (_, _) =>
             Bar.QuickActionPlacement = (FluentX.TitleBar.WinUI.QuickActionPlacement)Placement.SelectedIndex;
         Bar.QuickAction.Click += (_, _) => Apply((current + 1) % names.Length);
@@ -49,6 +54,13 @@ public sealed partial class MainWindow : Window
                 : "Choose a title bar color.";
         };
     }
+
+    private void CloseWindow(object sender, RoutedEventArgs args) => Close();
+    private void FocusCommands(object sender, RoutedEventArgs args) => Bar.FocusSearch();
+    private void ToggleTabs(object sender, RoutedEventArgs args) => NoTabs.IsChecked = NoTabs.IsChecked != true;
+    private void NextColor(object sender, RoutedEventArgs args) => Apply((current + 1) % names.Length);
+    private void ShowShortcuts(object sender, RoutedEventArgs args) =>
+        Hint.Text = "Ctrl+K focuses command search. Enter applies a color.";
 
     private void ChangeTheme(object sender, RoutedEventArgs args) =>
         Surface.RequestedTheme = DarkMode.IsChecked == true ? ElementTheme.Dark

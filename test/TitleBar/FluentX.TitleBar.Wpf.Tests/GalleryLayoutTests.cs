@@ -39,6 +39,8 @@ public sealed class GalleryLayoutTests
             Assert.IsTrue(SpinWait.SpinUntil(() => Find("Full-height tabs") != null, 10000));
             var toggle = (TogglePattern)Find("Full-height tabs")!.GetCurrentPattern(TogglePattern.Pattern);
             var tab = Find("Commands")!;
+            var logo = Find("Application menu")!;
+            Assert.IsTrue(logo.Current.BoundingRectangle.Right <= Find("Overview")!.Current.BoundingRectangle.Left);
             var selection = (SelectionItemPattern)tab.GetCurrentPattern(SelectionItemPattern.Pattern);
             selection.Select();
 
@@ -62,9 +64,9 @@ public sealed class GalleryLayoutTests
             Assert.IsFalse(Find("Quick action")!.Current.IsOffscreen);
             Assert.IsFalse(Find("Search or run a command")!.Current.IsOffscreen);
 
-            void Position(string label)
+            void Choose(string control, string label)
             {
-                var combo = Find("Quick action placement")!;
+                var combo = Find(control)!;
                 var popup = (ExpandCollapsePattern)combo.GetCurrentPattern(ExpandCollapsePattern.Pattern);
                 popup.Expand();
                 var condition = new AndCondition(
@@ -76,6 +78,17 @@ public sealed class GalleryLayoutTests
                 ((SelectionItemPattern)item!.GetCurrentPattern(SelectionItemPattern.Pattern)).Select();
                 if (popup.Current.ExpandCollapseState == ExpandCollapseState.Expanded) popup.Collapse();
             }
+
+            void Position(string label) => Choose("Quick action placement", label);
+            Choose("Logo left click", "Left · None");
+            Choose("Logo right click", "Right · None");
+            Assert.IsTrue(SpinWait.SpinUntil(() =>
+                Find("Application menu")?.Current.IsOffscreen != false &&
+                Find("Application logo")?.Current.IsOffscreen != false, 3000));
+            Choose("Logo left click", "Left · Action");
+            Assert.IsTrue(SpinWait.SpinUntil(() => Find("Application logo")?.Current.IsOffscreen == false, 3000));
+            Choose("Logo right click", "Right · Menu");
+            Assert.IsTrue(SpinWait.SpinUntil(() => Find("Application menu")?.Current.IsOffscreen == false, 3000));
 
             foreach (bool left in new[] { true, false })
             {

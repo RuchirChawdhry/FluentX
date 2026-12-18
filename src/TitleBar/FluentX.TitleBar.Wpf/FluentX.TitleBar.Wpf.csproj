@@ -5,6 +5,7 @@
     <Description>Tall Wpf title bar with tabs, command search and a quick action.</Description>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Logo.cs" Link="Logo.cs" />
     <Compile Include="../QuickActionPlacement.cs" Link="QuickActionPlacement.cs" />
     <Compile Include="../CommandLayout.cs" Link="CommandLayout.cs" />
     <None Include="../../../README.md" Pack="true" PackagePath="/" />

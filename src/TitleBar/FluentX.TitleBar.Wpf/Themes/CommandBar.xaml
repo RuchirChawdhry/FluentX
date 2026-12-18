@@ -16,8 +16,19 @@
         </Grid.Style>
         <ui:TitleBar x:Name="Chrome" HorizontalContentAlignment="Left" VerticalContentAlignment="Center" Height="56" Background="Transparent">
             <ui:TitleBar.Header>
-                <Grid Height="56">
-                    <ContentControl x:Name="TabHost" Margin="12,0,0,0" VerticalAlignment="Bottom">
+                <StackPanel x:Name="LeadingGroup" Orientation="Horizontal" Height="56" Margin="12,0,0,0">
+                    <Grid x:Name="LogoArea" Visibility="Collapsed" VerticalAlignment="Center" Margin="0,0,6,0">
+                        <Button x:Name="LogoButton" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                            Background="Transparent" BorderThickness="0" Padding="0" MinWidth="0"
+                            Click="OnLogoClick" AutomationProperties.Name="Application menu"/>
+                        <StackPanel Orientation="Horizontal" IsHitTestVisible="False" VerticalAlignment="Center"
+                            HorizontalAlignment="Center" Margin="8,0">
+                            <ContentControl x:Name="LogoHost" VerticalAlignment="Center" IsTabStop="False"/>
+                            <TextBlock x:Name="LogoChevron" FontFamily="Segoe Fluent Icons" FontSize="10"
+                                VerticalAlignment="Center" Margin="6,0,0,0" Text="&#xE70D;"/>
+                        </StackPanel>
+                    </Grid>
+                    <ContentControl x:Name="TabHost" VerticalAlignment="Bottom">
                         <ContentControl.Resources>
                             <Style TargetType="TabControl" BasedOn="{StaticResource {x:Type TabControl}}">
                                 <Style.Triggers>
@@ -60,7 +71,7 @@
                             </Style>
                         </ContentControl.Resources>
                     </ContentControl>
-                </Grid>
+                </StackPanel>
             </ui:TitleBar.Header>
             <ui:TitleBar.CenterContent>
                 <StackPanel x:Name="CommandGroup" Orientation="Horizontal">
