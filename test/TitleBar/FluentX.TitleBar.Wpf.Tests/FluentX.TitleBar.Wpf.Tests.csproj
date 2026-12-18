@@ -1,9 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <UseWPF>true</UseWPF>
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.Windows.CsWin32" PrivateAssets="all" />
     <ProjectReference Include="../../../src/TitleBar/FluentX.TitleBar.Wpf/FluentX.TitleBar.Wpf.csproj" />
     <PackageReference Include="MSTest" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />

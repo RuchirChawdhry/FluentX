@@ -25,6 +25,8 @@ task gallery:wpf
 task gallery:winui
 ```
 
+On an interactive Windows desktop, run `task test:layout` after building to check both tab heights and selection in both galleries. The WinUI gallery and desktop tests use Microsoft.Windows.CsWin32 privately for window DPI. Neither title bar package requires it.
+
 Use `task test:winui FILTER=FullyQualifiedName~ReservesBothSides` for a single check. Tests and packing reuse existing binaries. Pass CONFIG=Release consistently to build, test and pack for release builds. Packages land in .artifacts/package/{configuration}. The package check compiles both samples against the local feed with separate restore caches.
 
 See [architecture](docs/adr/0001-title-bar.md), [roadmap](ROADMAP.md) and [changes](CHANGELOG.md). MIT licensed.

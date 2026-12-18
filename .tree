@@ -24,6 +24,7 @@ samples/FluentX.Gallery.WinUI/App.xaml.cs
 samples/FluentX.Gallery.WinUI/FluentX.Gallery.WinUI.csproj
 samples/FluentX.Gallery.WinUI/MainWindow.xaml
 samples/FluentX.Gallery.WinUI/MainWindow.xaml.cs
+samples/FluentX.Gallery.WinUI/NativeMethods.txt
 samples/FluentX.Gallery.Wpf/App.xaml
 samples/FluentX.Gallery.Wpf/App.xaml.cs
 samples/FluentX.Gallery.Wpf/FluentX.Gallery.Wpf.csproj
@@ -41,6 +42,8 @@ src/TitleBar/FluentX.TitleBar.Wpf/Themes/CommandBar.xaml.cs
 test/TitleBar/FluentX.TitleBar.WinUI.Tests/FluentX.TitleBar.WinUI.Tests.csproj
 test/TitleBar/FluentX.TitleBar.WinUI.Tests/TitleBarTests.cs
 test/TitleBar/FluentX.TitleBar.Wpf.Tests/FluentX.TitleBar.Wpf.Tests.csproj
+test/TitleBar/FluentX.TitleBar.Wpf.Tests/GalleryLayoutTests.cs
+test/TitleBar/FluentX.TitleBar.Wpf.Tests/NativeMethods.txt
 test/TitleBar/FluentX.TitleBar.Wpf.Tests/TitleBarTests.cs
 website/README.md
 wiki/Home.md

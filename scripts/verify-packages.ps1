@@ -7,6 +7,7 @@ foreach ($ui in 'Wpf', 'WinUI') {
     $dir = "$root/.artifacts/consumers/$ui"
     New-Item -ItemType Directory -Force $dir | Out-Null
     Copy-Item "$root/samples/$name/*.xaml*" $dir -Force
+    if ($ui -eq 'WinUI') { Copy-Item "$root/samples/$name/NativeMethods.txt" $dir -Force }
     $source = Get-Content "$root/samples/$name/$name.csproj" -Raw
     $project = "$dir/Consumer.$ui.csproj"
     $package = "FluentX.TitleBar.$ui"
@@ -17,5 +18,3 @@ foreach ($ui in 'Wpf', 'WinUI') {
     dotnet build $project --artifacts-path "$root/.artifacts/smoke" -c $Configuration -p:RestoreAdditionalProjectSources="$feed" -p:RestoreFallbackFolders="$HOME/.nuget/packages" -p:RestorePackagesPath="$root/.artifacts/consumer-packages/$hash"
     if ($LASTEXITCODE) { throw "$ui consumer failed" }
 }
-
-

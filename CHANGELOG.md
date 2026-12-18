@@ -5,3 +5,4 @@
 - Added independent WPF and WinUI 3 title bars, XAML galleries and command search.
 - Added deterministic output paths, package consumer checks and no-build tests.
 - Added theme-aware title bar palettes and Windows contrast-theme overrides for WPF and WinUI 3.
+- Added optional full-height tabs and DPI-aware gallery layout checks for both frameworks.

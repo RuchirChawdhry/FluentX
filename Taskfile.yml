@@ -36,3 +36,7 @@ tasks:
     desc: Launch the built WinUI sample
     cmds:
       - dotnet run --no-build -c {{.CONFIG}} --project samples/FluentX.Gallery.WinUI
+  test:layout:
+    desc: Launch both built galleries and verify tab heights and selection at the window DPI
+    cmds:
+      - dotnet test test/TitleBar/FluentX.TitleBar.Wpf.Tests --no-build -c {{.CONFIG}} --results-directory .artifacts/test/Layout --filter "FullyQualifiedName~GalleryLayoutTests"

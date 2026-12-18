@@ -12,7 +12,12 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        AppWindow.Resize(new Windows.Graphics.SizeInt32(980, 400));
+        // AppWindow.Resize takes physical pixels, while the gallery design uses DIPs.
+        var hwnd = new Windows.Win32.Foundation.HWND(WinRT.Interop.WindowNative.GetWindowHandle(this));
+        uint dpi = Windows.Win32.PInvoke.GetDpiForWindow(hwnd);
+        double scale = dpi == 0 ? 1 : dpi / 96d;
+        AppWindow.Resize(new Windows.Graphics.SizeInt32(
+            (int)System.Math.Round(980 * scale), (int)System.Math.Round(400 * scale)));
         Bar.Attach(this);
         BindPalette();
         var shortcut = new Microsoft.UI.Xaml.Input.KeyboardAccelerator
