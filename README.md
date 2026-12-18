@@ -2,4 +2,29 @@
 
 # FluentX
 
-Opinionated XAML components for Windows desktop apps. Choose FluentX.TitleBar.Wpf or FluentX.TitleBar.WinUI. See [the integration guide](docs/components/titlebar.md).
+Opinionated XAML components for Windows desktop applications. Each framework ships independently.
+
+| Package | Window host | Sample |
+| --- | --- | --- |
+| FluentX.TitleBar.Wpf | WPF UI FluentWindow | [WPF gallery](https://github.com/RuchirChawdhry/FluentX/tree/main/samples/FluentX.Gallery.Wpf) |
+| FluentX.TitleBar.WinUI | WinUI 3 Window | [WinUI gallery](https://github.com/RuchirChawdhry/FluentX/tree/main/samples/FluentX.Gallery.WinUI) |
+
+[Integrate a title bar](https://github.com/RuchirChawdhry/FluentX/blob/main/docs/components/titlebar.md) with native tabs, centered command search, a lightning action and a configurable background. In the galleries, press Ctrl+K and enter Iris, Mint or Peach.
+
+## Develop on Windows x64
+
+Use PowerShell 7 and .NET 10 SDK 10.0.405. Install the matching Windows App Runtime 2.7 for the unpackaged WinUI gallery. The tool script places verified Task 3.55.0 and WinApp CLI 0.8.0 binaries on the current process PATH.
+
+```powershell
+./scripts/tools.ps1
+task build
+task test
+task pack
+./scripts/verify-packages.ps1
+task gallery:wpf
+task gallery:winui
+```
+
+Use `task test:winui FILTER=FullyQualifiedName~ReservesBothSides` for a single check. Tests and packing reuse existing binaries. Pass CONFIG=Release consistently to build, test and pack for release builds. Packages land in .artifacts/package/{configuration}. The package check compiles both samples against the local feed with separate restore caches.
+
+See [architecture](docs/adr/0001-title-bar.md), [roadmap](ROADMAP.md) and [changes](CHANGELOG.md). MIT licensed.

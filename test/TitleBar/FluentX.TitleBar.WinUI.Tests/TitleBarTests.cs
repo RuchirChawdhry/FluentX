@@ -31,4 +31,3 @@ public sealed class TitleBarTests
         Assert.IsNotNull(typeof(Bar).GetProperty(nameof(Bar.QuickAction))!.PropertyType.GetEvent("Click"));
     }
 }
-

@@ -1,0 +1,10 @@
+name: Release packages
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  packages:
+    uses: ./.github/workflows/ci.yml

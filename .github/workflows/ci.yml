@@ -1,0 +1,33 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Build, test and verify package consumers
+        shell: pwsh
+        run: |
+          ./scripts/tools.ps1
+          task build CONFIG=Release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          task test CONFIG=Release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          task pack CONFIG=Release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./scripts/verify-packages.ps1 -Configuration Release
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: FluentX
+          path: .artifacts/package/release/*.nupkg
+          if-no-files-found: error
+          include-hidden-files: true
