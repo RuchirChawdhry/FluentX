@@ -4,6 +4,12 @@ on:
     branches: [main]
   pull_request:
   workflow_call:
+
+# Supersede regular branch/PR validation. Release callers keep a unique group.
+concurrency:
+  group: fluentx-ci-${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')) && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
+
 permissions:
   contents: read
 jobs:
