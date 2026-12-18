@@ -55,4 +55,10 @@ test/TitleBar/FluentX.TitleBar.Wpf.Tests/GalleryLayoutTests.cs
 test/TitleBar/FluentX.TitleBar.Wpf.Tests/NativeMethods.txt
 test/TitleBar/FluentX.TitleBar.Wpf.Tests/TitleBarTests.cs
 website/README.md
+wiki/Command-and-Search.md
+wiki/Gallery-and-Troubleshooting.md
 wiki/Home.md
+wiki/Tabs-and-Layout.md
+wiki/WPF-Quickstart.md
+wiki/WinUI-3-Quickstart.md
+wiki/_Sidebar.md
