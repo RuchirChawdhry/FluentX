@@ -45,8 +45,8 @@ jobs:
           $project = "samples/$env:GALLERY_PROJECT/$env:GALLERY_PROJECT.csproj"
           $buildArgs = @('build', $project, '-c', 'Release', '--output', $env:GALLERY_OUTPUT)
           if ($env:GALLERY_FRAMEWORK -eq 'WinUI') {
-            # Bundle Windows App SDK for the hosted runner; leave production project settings alone.
-            $buildArgs += '-p:WindowsAppSDKSelfContained=true'
+            # Bundle Windows App SDK for the hosted runner; apply the setting only to the executable.
+            $buildArgs += '-p:FluentXScreenshotBuild=true'
           }
           dotnet @buildArgs
           if ($LASTEXITCODE) { throw "Gallery build failed: $LASTEXITCODE" }
