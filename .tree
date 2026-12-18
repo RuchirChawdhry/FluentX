@@ -3,6 +3,7 @@ FluentX/
 .tree
 .github/workflows/ci.yml
 .github/workflows/release.yml
+.github/workflows/screenshots.yml
 .gitignore
 AGENTS.md
 CHANGELOG.md

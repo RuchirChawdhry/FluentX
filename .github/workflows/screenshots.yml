@@ -1,0 +1,99 @@
+name: Gallery screenshots
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    name: Capture ${{ matrix.label }} gallery
+    runs-on: windows-2025
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: WPF
+            slug: wpf
+            project: FluentX.Gallery.Wpf
+          - label: WinUI
+            slug: winui
+            project: FluentX.Gallery.WinUI
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      GALLERY_FRAMEWORK: ${{ matrix.label }}
+      GALLERY_PROJECT: ${{ matrix.project }}
+      GALLERY_OUTPUT: .artifacts/screenshot-build/${{ matrix.slug }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Install WinApp CLI
+        uses: microsoft/setup-WinAppCli@9288bd0729bd3f71e2ed1b9eb247dc91470b824e # v0.3.0
+        with:
+          version: v0.8.0
+      - name: Build and launch the gallery
+        id: gallery
+        run: |
+          $project = "samples/$env:GALLERY_PROJECT/$env:GALLERY_PROJECT.csproj"
+          $buildArgs = @('build', $project, '-c', 'Release', '--output', $env:GALLERY_OUTPUT)
+          if ($env:GALLERY_FRAMEWORK -eq 'WinUI') {
+            # Bundle Windows App SDK for the hosted runner; leave production project settings alone.
+            $buildArgs += '-p:WindowsAppSDKSelfContained=true'
+          }
+          dotnet @buildArgs
+          if ($LASTEXITCODE) { throw "Gallery build failed: $LASTEXITCODE" }
+
+          $exe = (Resolve-Path -LiteralPath (Join-Path $env:GALLERY_OUTPUT "$env:GALLERY_PROJECT.exe")).Path
+          $app = Start-Process -FilePath $exe -WorkingDirectory (Split-Path -Parent $exe) -PassThru
+          "pid=$($app.Id)" >> $env:GITHUB_OUTPUT
+          "exe=$exe" >> $env:GITHUB_OUTPUT
+          $title = 'FluentX Gallery ' + [char]0x00B7 + " $env:GALLERY_FRAMEWORK"
+          $wait = [Diagnostics.Stopwatch]::StartNew()
+          do {
+            $app.Refresh()
+            if ($app.HasExited) { throw "Gallery exited before capture: $($app.ExitCode)" }
+            if ($app.MainWindowHandle -ne [IntPtr]::Zero -and $app.MainWindowTitle -ceq $title) {
+              "hwnd=$($app.MainWindowHandle.ToInt64())" >> $env:GITHUB_OUTPUT
+              return
+            }
+            Start-Sleep -Milliseconds 250
+          } while ($wait.Elapsed.TotalSeconds -lt 45)
+          throw "No gallery window appeared with title '$title'"
+
+      - name: Capture the gallery window
+        id: screenshot
+        uses: RuchirChawdhry/ci-workflows/actions/capture-screenshot@130df7c5f4e8a288e5dc18f950beee09ee82aa1e
+        with:
+          setup-winapp: 'false'
+          window-hwnd: ${{ steps.gallery.outputs.hwnd }}
+          app-pid: ${{ steps.gallery.outputs.pid }}
+          expected-title: FluentX Gallery · ${{ matrix.label }}
+          output: .artifacts/screenshots/fluentx-${{ matrix.slug }}.png
+
+      - name: Upload screenshot
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fluentx-screenshot-${{ matrix.slug }}
+          path: ${{ steps.screenshot.outputs.path }}
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Close the gallery
+        if: always() && steps.gallery.outputs.pid != ''
+        env:
+          GALLERY_PID: ${{ steps.gallery.outputs.pid }}
+          GALLERY_EXE: ${{ steps.gallery.outputs.exe }}
+        run: |
+          $app = Get-Process -Id ([int]$env:GALLERY_PID) -ErrorAction SilentlyContinue
+          if ($app -and $app.Path -eq $env:GALLERY_EXE) {
+            Stop-Process -InputObject $app -ErrorAction SilentlyContinue
+          }
