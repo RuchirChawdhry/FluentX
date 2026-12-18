@@ -1,9 +1,13 @@
 <UserControl x:Name="Root" x:Class="FluentX.TitleBar.WinUI.CommandBar"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <TitleBar x:Name="Chrome" Height="56" MinHeight="56" Background="{Binding Background, ElementName=Root}">
+    <TitleBar x:Name="Chrome" Height="56" Background="{Binding Background, ElementName=Root}">
+        <TitleBar.Resources>
+            <x:Double x:Key="TitleBarExpandedHeight">56</x:Double>
+            <VerticalAlignment x:Key="TitleBarLeftHeaderVerticalAlignment">Bottom</VerticalAlignment>
+        </TitleBar.Resources>
         <TitleBar.LeftHeader>
-            <ContentControl x:Name="TabHost" Margin="12,0,0,0" VerticalAlignment="Center"/>
+            <ContentControl x:Name="TabHost" Margin="12,0,0,0" VerticalAlignment="Bottom"/>
         </TitleBar.LeftHeader>
         <TitleBar.Content>
             <Grid x:Name="SearchHost">

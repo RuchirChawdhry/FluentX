@@ -4,7 +4,9 @@
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
     <ui:TitleBar x:Name="Chrome" HorizontalContentAlignment="Left" VerticalContentAlignment="Center" Height="56" Background="{Binding Background, ElementName=Root}">
         <ui:TitleBar.Header>
-            <ContentControl x:Name="TabHost" Margin="12,0,0,0" VerticalAlignment="Center"/>
+            <Grid Height="56">
+                <ContentControl x:Name="TabHost" Margin="12,0,0,0" VerticalAlignment="Bottom"/>
+            </Grid>
         </ui:TitleBar.Header>
         <ui:TitleBar.CenterContent>
             <Grid x:Name="SearchHost">
