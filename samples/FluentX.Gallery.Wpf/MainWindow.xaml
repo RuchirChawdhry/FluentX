@@ -4,12 +4,12 @@
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:fx="clr-namespace:FluentX.TitleBar.Desktop;assembly=FluentX.TitleBar.Wpf"
     Title="FluentX Gallery · WPF" Width="980" Height="400" ExtendsContentIntoTitleBar="True">
-    <Grid Background="#FAFAFA">
+    <Grid Background="{DynamicResource ApplicationBackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        <fx:CommandBar x:Name="Bar" Background="#DFE6FF">
+        <fx:CommandBar x:Name="Bar">
             <fx:CommandBar.Tabs>
                 <TabControl Width="224" Height="36">
                     <TabControl.Template>
@@ -23,13 +23,13 @@
             </fx:CommandBar.Tabs>
         </fx:CommandBar>
         <StackPanel Grid.Row="1" Margin="36,32" HorizontalAlignment="Left">
-            <TextBlock Text="FLUENTX   /   WPF" Foreground="#4458A8" FontWeight="SemiBold"/>
+            <TextBlock Text="FLUENTX   /   WPF" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" FontWeight="SemiBold"/>
             <TextBlock x:Name="Heading" Text="Title bar" FontSize="28" FontWeight="SemiBold" Margin="0,8,0,8"/>
             <TextBlock x:Name="Hint" TextWrapping="Wrap" Text="Pick a color, or press the lightning button to cycle through the palette."/>
             <StackPanel Orientation="Horizontal" Margin="0,24,0,0">
-                <Button Content="Iris" Background="#DFE6FF" Padding="20,8" Margin="0,0,8,0" Click="Pick"/>
-                <Button Content="Mint" Background="#CEF1E3" Padding="20,8" Margin="0,0,8,0" Click="Pick"/>
-                <Button Content="Peach" Background="#FFDFCE" Padding="20,8" Margin="0,0,8,0" Click="Pick"/>
+                <Button Content="Iris" Background="{DynamicResource IrisBrush}" Padding="20,8" Margin="0,0,8,0" Click="Pick"/>
+                <Button Content="Mint" Background="{DynamicResource MintBrush}" Padding="20,8" Margin="0,0,8,0" Click="Pick"/>
+                <Button Content="Peach" Background="{DynamicResource PeachBrush}" Padding="20,8" Margin="0,0,8,0" Click="Pick"/>
             </StackPanel>
         </StackPanel>
     </Grid>

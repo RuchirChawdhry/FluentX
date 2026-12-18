@@ -11,7 +11,14 @@ public sealed partial class CommandBar : UserControl
     {
         InitializeComponent();
         Compact.Click += (_, _) => FocusSearch();
-        Loaded += (_, _) => ArrangeSearch();
+        Loaded += (_, _) =>
+        {
+            UpdateCaption();
+            ArrangeSearch();
+        };
+        // Theme resources also change when two contrast themes share the same ActualTheme.
+        Chrome.RegisterPropertyChangedCallback(BackgroundProperty, (_, _) => UpdateCaption());
+        ActualThemeChanged += (_, _) => UpdateCaption();
         SizeChanged += (_, _) => DispatcherQueue.TryEnqueue(ArrangeSearch);
         TabHost.SizeChanged += (_, _) => DispatcherQueue.TryEnqueue(ArrangeSearch);
     }
@@ -58,7 +65,6 @@ public sealed partial class CommandBar : UserControl
         if (compact) width = 36;
         SearchHost.Width = width;
         SearchBox.Width = width;
-
     }
 
     public UIElement? Tabs
@@ -70,16 +76,31 @@ public sealed partial class CommandBar : UserControl
     public SearchControl Search => SearchBox;
     public Button QuickAction => ActionButton;
 
+    private AppWindowTitleBar? caption;
+
+    private void UpdateCaption()
+    {
+        if (caption is null) return;
+        bool contrast = Chrome.Background is Microsoft.UI.Xaml.Media.SolidColorBrush overlay
+            && overlay.Color.A != 0;
+        bool dark = ActualTheme == ElementTheme.Dark;
+        caption.ButtonBackgroundColor = contrast ? null : Microsoft.UI.Colors.Transparent;
+        caption.ButtonInactiveBackgroundColor = contrast ? null : Microsoft.UI.Colors.Transparent;
+        caption.ButtonForegroundColor = contrast ? null :
+            dark ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black;
+        caption.ButtonInactiveForegroundColor = contrast ? null :
+            dark ? Microsoft.UI.Colors.LightGray : Microsoft.UI.Colors.DimGray;
+    }
+
     public void Attach(Window window)
     {
         window.ExtendsContentIntoTitleBar = true;
         window.SetTitleBar(Chrome);
         if (AppWindowTitleBar.IsCustomizationSupported())
         {
-            var caption = window.AppWindow.TitleBar;
+            caption = window.AppWindow.TitleBar;
             caption.PreferredHeightOption = TitleBarHeightOption.Tall;
-            caption.ButtonBackgroundColor = Microsoft.UI.Colors.Transparent;
-            caption.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
+            UpdateCaption();
         }
     }
 }

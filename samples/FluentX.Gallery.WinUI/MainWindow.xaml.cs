@@ -1,15 +1,12 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media;
-using Windows.UI;
+using Microsoft.UI.Xaml.Data;
 
 namespace FluentX.Gallery.WinUI;
 
 public sealed partial class MainWindow : Window
 {
     private readonly string[] names = ["Iris", "Mint", "Peach"];
-    private readonly Color[] colors = [Color.FromArgb(255, 223, 230, 255),
-        Color.FromArgb(255, 206, 241, 227), Color.FromArgb(255, 255, 223, 206)];
     private int current;
 
     public MainWindow()
@@ -17,8 +14,7 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
         AppWindow.Resize(new Windows.Graphics.SizeInt32(980, 400));
         Bar.Attach(this);
-        AppWindow.TitleBar.ButtonForegroundColor = Microsoft.UI.Colors.Black;
-        AppWindow.TitleBar.ButtonInactiveForegroundColor = Microsoft.UI.Colors.DimGray;
+        BindPalette();
         var shortcut = new Microsoft.UI.Xaml.Input.KeyboardAccelerator
         {
             Key = Windows.System.VirtualKey.K,
@@ -50,10 +46,21 @@ public sealed partial class MainWindow : Window
     private void Pick(object sender, RoutedEventArgs args) =>
         Apply(System.Array.IndexOf(names, (string)((Button)sender).Content));
 
+    private void BindPalette()
+    {
+        Button[] swatches = [Iris, Mint, Peach];
+        Bar.SetBinding(Control.BackgroundProperty, new Binding
+        {
+            Source = swatches[current],
+            Path = new PropertyPath(nameof(Control.Background)),
+            Mode = BindingMode.OneWay
+        });
+    }
+
     private void Apply(int index)
     {
         current = index;
-        Bar.Background = new SolidColorBrush(colors[index]);
+        BindPalette();
         Hint.Text = $"Title bar color set to {names[index]}.";
     }
 }

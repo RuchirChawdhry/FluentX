@@ -7,7 +7,7 @@ Target net10.0-windows10.0.26100.0. Reference only the package for your UI frame
 Install FluentX.TitleBar.Wpf. Merge WPF UI ThemesDictionary and ControlsDictionary in [App.xaml](../../samples/FluentX.Gallery.Wpf/App.xaml). Host the bar in a WPF UI FluentWindow with ExtendsContentIntoTitleBar="True". Declare `xmlns:fx="clr-namespace:FluentX.TitleBar.Desktop;assembly=FluentX.TitleBar.Wpf"`.
 
 ```xml
-<fx:CommandBar x:Name="Bar" Background="#DFE6FF">
+<fx:CommandBar x:Name="Bar">
     <fx:CommandBar.Tabs>
         <TabControl Width="240" Height="44">
             <TabItem Header="Home"/>
@@ -22,7 +22,7 @@ Install FluentX.TitleBar.Wpf. Merge WPF UI ThemesDictionary and ControlsDictiona
 Install FluentX.TitleBar.WinUI. Declare `xmlns:fx="using:FluentX.TitleBar.WinUI"` and merge XamlControlsResources in App.xaml. In the window constructor call `Bar.Attach(this);` after InitializeComponent. The gallery uses unpackaged x64 with Windows App Runtime 2.7.
 
 ```xml
-<fx:CommandBar x:Name="Bar" Background="#CEF1E3">
+<fx:CommandBar x:Name="Bar">
     <fx:CommandBar.Tabs>
         <TabView Width="260" Height="44" IsAddTabButtonVisible="False">
             <TabViewItem Header="Home" IsClosable="False"/>
@@ -42,5 +42,25 @@ Bar.Search.QuerySubmitted += (_, args) => OpenFile(args.QueryText);
 Bar.QuickAction.Click += (_, _) => NewDocument();
 ```
 
-OpenFile and NewDocument belong to the host application. The search field grows to 440 DIPs and switches to a search button below 160 DIPs of available space. Bind Ctrl+K to Bar.FocusSearch() as shown in the galleries. The samples use light colors and demonstrate three color commands. For a dark WinUI title bar, choose a contrasting AppWindow.TitleBar.ButtonForegroundColor.
+OpenFile and NewDocument belong to the host application. The search field grows to 440 DIPs and switches to a search button below 160 DIPs of available space. Bind Ctrl+K to Bar.FocusSearch() as shown in the galleries. The samples demonstrate three theme-aware color commands.
 
+## Dark mode and Windows contrast themes
+
+The title bar inherits the host theme. Leave Background unset to show the host surface. To tint the title bar, supply a brush with light and dark variants. A fixed brush stays the same color across theme changes.
+
+### WPF
+
+Merge WPF UI theme and control dictionaries as shown in the sample. Let the host application own its theme. For automatic Windows theme changes, call the following once in your window after InitializeComponent.
+
+```csharp
+Wpf.Ui.Appearance.SystemThemeWatcher.Watch(this, Wpf.Ui.Controls.WindowBackdropType.None);
+Closed += (_, _) => Wpf.Ui.Appearance.SystemThemeWatcher.UnWatch(this);
+```
+
+Use `Background="{DynamicResource IrisBrush}"` and update the resource when ApplicationThemeManager.Changed fires. See [the WPF gallery](../../samples/FluentX.Gallery.Wpf/MainWindow.xaml.cs). The component uses SystemParameters.HighContrastKey and SystemColors.WindowBrushKey to cover the custom tint while a contrast theme is active. The latest chosen brush returns when contrast mode ends.
+
+### WinUI 3
+
+Use `Background="{ThemeResource IrisBrush}"` with Light, Default and HighContrast dictionaries. See [the WinUI gallery resources](../../samples/FluentX.Gallery.WinUI/App.xaml). Leave RequestedTheme at its default to follow Windows. Attach updates the native caption foreground for the actual light or dark theme and gives Windows control of caption colors in contrast mode. The bar uses SystemColorWindowColor in contrast mode.
+
+The host owns any custom content inside Tabs. Use native control styles and semantic foreground resources so the selected tab, focus outlines and text remain visible in every contrast scheme.

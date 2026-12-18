@@ -3,6 +3,23 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Application.Resources>
         <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="IrisBrush" Color="#DFE6FF"/>
+                    <SolidColorBrush x:Key="MintBrush" Color="#CEF1E3"/>
+                    <SolidColorBrush x:Key="PeachBrush" Color="#FFDFCE"/>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Default">
+                    <SolidColorBrush x:Key="IrisBrush" Color="#293352"/>
+                    <SolidColorBrush x:Key="MintBrush" Color="#173D34"/>
+                    <SolidColorBrush x:Key="PeachBrush" Color="#503025"/>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="HighContrast">
+                    <SolidColorBrush x:Key="IrisBrush" Color="{ThemeResource SystemColorButtonFaceColor}"/>
+                    <SolidColorBrush x:Key="MintBrush" Color="{ThemeResource SystemColorButtonFaceColor}"/>
+                    <SolidColorBrush x:Key="PeachBrush" Color="{ThemeResource SystemColorButtonFaceColor}"/>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls"/>
             </ResourceDictionary.MergedDictionaries>

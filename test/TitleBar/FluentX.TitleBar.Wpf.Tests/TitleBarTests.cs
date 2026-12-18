@@ -16,6 +16,26 @@ public sealed class TitleBarTests
         Assert.AreEqual((double)expected, FluentX.TitleBar.CommandLayout.Width(window, left, right));
     }
 
+    [STATestMethod]
+    public void ContrastResourcesOverrideAndRestoreTheHostBrush()
+    {
+        var bar = new Bar { Background = System.Windows.Media.Brushes.Navy };
+        var surface = (System.Windows.Controls.Grid)bar.Content;
+        var contrast = System.Windows.SystemParameters.HighContrastKey;
+        bar.Resources[contrast] = false;
+        bar.Resources[System.Windows.SystemColors.WindowBrushKey] = System.Windows.Media.Brushes.Yellow;
+        bar.Measure(new System.Windows.Size(900, 56));
+        bar.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        Assert.AreSame(bar.Background, surface.Background);
+
+        bar.Resources[contrast] = true;
+        bar.Background = System.Windows.Media.Brushes.MediumPurple;
+        Assert.AreSame(System.Windows.Media.Brushes.Yellow, surface.Background);
+
+        bar.Resources[contrast] = false;
+        Assert.AreSame(bar.Background, surface.Background);
+    }
+
     [TestMethod]
     public void AcceptsNativeTabs()
     {
