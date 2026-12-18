@@ -31,7 +31,8 @@
                 </MenuFlyout>
             </fx:CommandBar.LogoMenu>
             <fx:CommandBar.Tabs>
-                <TabView x:Name="Tabs" Width="224" Height="40" IsAddTabButtonVisible="False">
+                <TabView x:Name="Tabs" Width="268" Height="40" IsAddTabButtonVisible="True"
+                    AddTabButtonClick="NewTab" TabCloseRequested="CloseTab">
                     <TabViewItem Header="Overview" IsClosable="False"/>
                     <TabViewItem Header="Commands" IsClosable="False"/>
                 </TabView>
@@ -53,8 +54,9 @@
                 <RadioButton x:Name="DarkMode" Content="Dark" Margin="0,0,24,0" Click="ChangeTheme"/>
                 <CheckBox x:Name="NoTabs" Content="No tabs" Margin="0,0,16,0"
                     Checked="ChangeTabs" Unchecked="ChangeTabs"/>
-                <CheckBox x:Name="FullHeight" Content="Full-height tabs"
+                <CheckBox x:Name="FullHeight" Margin="0,0,16,0" Content="Full-height tabs"
                     Checked="ChangeTabs" Unchecked="ChangeTabs"/>
+                <CheckBox x:Name="ShowAdd" Content="New tab button" IsChecked="True"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                 <TextBlock Text="Button position" VerticalAlignment="Center" Margin="0,0,16,0"/>

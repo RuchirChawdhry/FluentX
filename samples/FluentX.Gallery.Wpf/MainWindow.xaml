@@ -10,6 +10,7 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         <fx:CommandBar x:Name="Bar" QuickActionPlacement="BeforeMinimize"
+            IsAddTabButtonVisible="{Binding IsChecked, ElementName=ShowAdd}" AddTabButtonClick="NewTab"
             LogoLeftClick="Menu" LogoRightClick="Menu">
             <fx:CommandBar.Logo>
                 <TextBlock Text="F" FontSize="19" FontWeight="Bold" FontStyle="Italic"/>
@@ -32,10 +33,13 @@
                 </ContextMenu>
             </fx:CommandBar.LogoMenu>
             <fx:CommandBar.Tabs>
-                <TabControl Width="224" Height="36">
+                <TabControl MaxWidth="330" Height="36">
                     <TabControl.Template>
                         <ControlTemplate TargetType="TabControl">
-                            <TabPanel IsItemsHost="True"/>
+                            <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
+                                PreviewMouseWheel="ScrollTabs" Focusable="False">
+                                <TabPanel IsItemsHost="True"/>
+                            </ScrollViewer>
                         </ControlTemplate>
                     </TabControl.Template>
                     <TabItem Width="110" Height="36" Header="Overview"/>
@@ -59,8 +63,9 @@
                 <RadioButton x:Name="DarkMode" Content="Dark" Margin="0,0,24,0" Checked="ChangeTheme"/>
                 <CheckBox x:Name="NoTabs" Content="No tabs" Margin="0,0,16,0"
                     Checked="ChangeTabs" Unchecked="ChangeTabs"/>
-                <CheckBox x:Name="FullHeight" Content="Full-height tabs"
+                <CheckBox x:Name="FullHeight" Margin="0,0,16,0" Content="Full-height tabs"
                     Checked="ChangeTabs" Unchecked="ChangeTabs"/>
+                <CheckBox x:Name="ShowAdd" Content="New tab button" IsChecked="True"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                 <TextBlock Text="Button position" VerticalAlignment="Center" Margin="0,0,16,0"/>

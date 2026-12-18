@@ -29,6 +29,13 @@ public sealed partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         };
         PreviewKeyDown += (_, e) =>
         {
+            if (e.Key == System.Windows.Input.Key.W &&
+                System.Windows.Input.Keyboard.Modifiers == System.Windows.Input.ModifierKeys.Control &&
+                Bar.Tabs is TabControl { IsVisible: true, SelectedIndex: >= 2 } strip)
+            {
+                strip.Items.RemoveAt(strip.SelectedIndex);
+                e.Handled = true;
+            }
             if (e.Key == System.Windows.Input.Key.K &&
                 System.Windows.Input.Keyboard.Modifiers == System.Windows.Input.ModifierKeys.Control)
             {
@@ -53,7 +60,7 @@ public sealed partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         var tabs = (TabControl)Bar.Tabs!;
         tabs.SelectionChanged += (_, _) =>
         {
-            Heading.Text = tabs.SelectedIndex == 1 ? "Commands" : "Title bar";
+            Heading.Text = tabs.SelectedIndex > 0 ? ((TabItem)tabs.SelectedItem).Header.ToString() : "Title bar";
             Hint.Text = tabs.SelectedIndex == 1
                 ? "Type Iris, Mint, Peach or Neutral in the title bar and press Enter."
                 : "Choose a title bar color.";
@@ -76,6 +83,31 @@ public sealed partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 
     private ApplicationTheme? SelectedTheme => DarkMode.IsChecked == true ? ApplicationTheme.Dark
         : LightMode.IsChecked == true ? ApplicationTheme.Light : null;
+
+    private int nextTab;
+
+    private void NewTab(object sender, RoutedEventArgs args)
+    {
+        var tabs = (TabControl)Bar.Tabs!;
+        var item = new TabItem { Header = $"Tab {++nextTab}", Height = 36, Width = 110,
+            ToolTip = "Close with Ctrl+W or middle-click" };
+        item.PreviewMouseDown += (_, e) =>
+        {
+            if (e.ChangedButton != System.Windows.Input.MouseButton.Middle) return;
+            e.Handled = true;
+            tabs.Items.Remove(item);
+        };
+        tabs.Items.Add(item);
+        tabs.SelectedItem = item;
+        item.Dispatcher.InvokeAsync(() => item.BringIntoView(), System.Windows.Threading.DispatcherPriority.Loaded);
+    }
+
+    private void ScrollTabs(object sender, System.Windows.Input.MouseWheelEventArgs args)
+    {
+        var strip = (ScrollViewer)sender;
+        strip.ScrollToHorizontalOffset(strip.HorizontalOffset - args.Delta);
+        args.Handled = true;
+    }
 
     private void CloseWindow(object sender, RoutedEventArgs args) => Close();
     private void FocusCommands(object sender, RoutedEventArgs args) => Bar.FocusSearch();
@@ -101,6 +133,7 @@ public sealed partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     {
         bool hide = NoTabs.IsChecked == true;
         FullHeight.IsEnabled = !hide;
+        ShowAdd.IsEnabled = !hide;
         Bar.Tabs!.Visibility = hide ? Visibility.Collapsed : Visibility.Visible;
         Bar.FullHeightTabs = FullHeight.IsChecked == true;
     }

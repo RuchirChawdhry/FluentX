@@ -93,10 +93,41 @@ public sealed partial class CommandBar : UserControl
 
     private readonly System.Collections.Generic.Dictionary<FrameworkElement, Style?> originalStyles = new();
 
+    private Border? addContainer;
+
+    private void AlignAddButton(TabView view)
+    {
+        // The native template anchors this border to the bottom of the standard tab strip.
+        if (addContainer != null || !FullHeightTabs || view != Tabs) return;
+        var button = FindAddButton(view);
+        if (button == null || Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(button) is not Border border ||
+            border.VerticalAlignment != VerticalAlignment.Bottom || !border.Margin.Equals(new Thickness(0))) return;
+        addContainer = border;
+        double bottom = (Chrome.Height - button.Height) / 2 - border.Padding.Bottom;
+        if (bottom > 0) border.Margin = new Thickness(0, 0, 0, bottom);
+    }
+
+    private static Button? FindAddButton(DependencyObject root)
+    {
+        int count = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(root);
+        for (int i = 0; i < count; i++)
+        {
+            var child = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(root, i);
+            if (child is Button { Name: "AddButton" } button) return button;
+            if (child is not TabViewItem && FindAddButton(child) is { } found) return found;
+        }
+        return null;
+    }
+
     private void RestoreTabs()
     {
         if (Tabs is TabView view)
         {
+            if (addContainer != null)
+            {
+                addContainer.ClearValue(MarginProperty);
+                addContainer = null;
+            }
             view.TabItemsChanged -= TabsChanged;
             view.Loaded -= TabsLoaded;
         }
@@ -136,6 +167,7 @@ public sealed partial class CommandBar : UserControl
 
     private void StyleHeaders(TabView view)
     {
+        AlignAddButton(view);
         var removed = new System.Collections.Generic.HashSet<FrameworkElement>(originalStyles.Keys);
         removed.Remove(view);
         foreach (var item in view.TabItems)

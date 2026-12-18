@@ -16,24 +16,50 @@ public sealed class GalleryLayoutTests
     [TestMethod]
     [DataRow("Wpf", 36)]
     [DataRow("WinUI", 32)]
-    public void SwitchTabHeight(string framework, int standardHeight)
-    {
-        var output = new DirectoryInfo(AppContext.BaseDirectory);
-        var name = $"FluentX.Gallery.{framework}";
-        var pivot = output.Name + (framework == "WinUI" ? "_win-x64" : "");
-        var exe = Path.Combine(output.Parent!.Parent!.FullName, name, pivot, name + ".exe");
-        using var app = Process.Start(exe)!;
-        try
+    public void AddNewTab(string framework, int standardHeight) =>
+        WithGallery(framework, (window, dpi) =>
         {
+            AutomationElement? Find(string label) => window.FindFirst(TreeScope.Descendants,
+                new PropertyCondition(AutomationElement.NameProperty, label));
+            Assert.IsTrue(SpinWait.SpinUntil(() => Find("Full-height tabs") != null, 10000));
+            var toggle = (TogglePattern)Find("Full-height tabs")!.GetCurrentPattern(TogglePattern.Pattern);
+            AutomationElement? AddButton() => window.FindFirst(TreeScope.Descendants,
+                framework == "WinUI"
+                    ? new PropertyCondition(AutomationElement.AutomationIdProperty, "AddButton")
+                    : new PropertyCondition(AutomationElement.NameProperty, "New tab"));
+            var showAdd = (TogglePattern)Find("New tab button")!.GetCurrentPattern(TogglePattern.Pattern);
+            Assert.IsTrue(SpinWait.SpinUntil(() => AddButton()?.Current.IsOffscreen == false, 3000));
+            showAdd.Toggle();
+            Assert.IsTrue(SpinWait.SpinUntil(() => AddButton()?.Current.IsOffscreen != false, 3000));
+            showAdd.Toggle();
+            var noTabs = (TogglePattern)Find("No tabs")!.GetCurrentPattern(TogglePattern.Pattern);
+            noTabs.Toggle();
             Assert.IsTrue(SpinWait.SpinUntil(() =>
+                (Find("Overview") is not { } overview || overview.Current.IsOffscreen) &&
+                !Find("Full-height tabs")!.Current.IsEnabled &&
+                !Find("New tab button")!.Current.IsEnabled &&
+                AddButton()?.Current.IsOffscreen != false, 5000));
+            noTabs.Toggle();
+            foreach (int index in new[] { 1, 2 })
             {
-                app.Refresh();
-                return app.MainWindowHandle != IntPtr.Zero;
-            }, 10000), $"No window for {name}");
-            var hwnd = app.MainWindowHandle;
-            uint dpi = PInvoke.GetDpiForWindow(new HWND(hwnd));
-            Assert.AreNotEqual(0u, dpi);
-            var window = AutomationElement.FromHandle(hwnd);
+                if (index == 2) toggle.Toggle();
+                Assert.IsTrue(SpinWait.SpinUntil(() => AddButton()?.Current.IsOffscreen == false, 3000));
+                ((InvokePattern)AddButton()!.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+                Assert.IsTrue(SpinWait.SpinUntil(() =>
+                    Find($"Tab {index}") is { } created &&
+                    created.TryGetCurrentPattern(SelectionItemPattern.Pattern, out var pattern) &&
+                    ((SelectionItemPattern)pattern).Current.IsSelected &&
+                    Math.Abs(created.Current.BoundingRectangle.Height -
+                        (index == 1 ? standardHeight : 56) * dpi / 96d) <= 1, 5000), $"Tab {index}");
+            }
+        });
+
+    [TestMethod]
+    [DataRow("Wpf", 36)]
+    [DataRow("WinUI", 32)]
+    public void SwitchTabHeight(string framework, int standardHeight) =>
+        WithGallery(framework, (window, dpi) =>
+        {
             AutomationElement? Find(string label) => window.FindFirst(TreeScope.Descendants,
                 new PropertyCondition(AutomationElement.NameProperty, label));
             Assert.IsTrue(SpinWait.SpinUntil(() => Find("Full-height tabs") != null, 10000));
@@ -115,6 +141,27 @@ public sealed class GalleryLayoutTests
             CheckHeight(56);
             toggle.Toggle();
             CheckHeight(standardHeight);
+        });
+
+    private static void WithGallery(string framework, Action<AutomationElement, uint> check)
+    {
+        var output = new DirectoryInfo(AppContext.BaseDirectory);
+        var name = $"FluentX.Gallery.{framework}";
+        var pivot = output.Name + (framework == "WinUI" ? "_win-x64" : "");
+        var exe = Path.Combine(output.Parent!.Parent!.FullName, name, pivot, name + ".exe");
+        using var app = Process.Start(exe)!;
+        try
+        {
+            Assert.IsTrue(SpinWait.SpinUntil(() =>
+            {
+                app.Refresh();
+                return app.MainWindowHandle != IntPtr.Zero;
+            }, 10000), $"No window for {name}");
+            var hwnd = app.MainWindowHandle;
+            uint dpi = PInvoke.GetDpiForWindow(new HWND(hwnd));
+            Assert.AreNotEqual(0u, dpi);
+            var window = AutomationElement.FromHandle(hwnd);
+            check(window, dpi);
         }
         finally
         {

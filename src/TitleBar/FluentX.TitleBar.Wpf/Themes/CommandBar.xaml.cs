@@ -82,6 +82,20 @@ public sealed partial class CommandBar : UserControl
         set => SetValue(FullHeightTabsProperty, value);
     }
 
+    public static readonly DependencyProperty IsAddTabButtonVisibleProperty =
+        DependencyProperty.Register(nameof(IsAddTabButtonVisible), typeof(bool), typeof(CommandBar),
+            new PropertyMetadata(false));
+
+    public bool IsAddTabButtonVisible
+    {
+        get => (bool)GetValue(IsAddTabButtonVisibleProperty);
+        set => SetValue(IsAddTabButtonVisibleProperty, value);
+    }
+
+    public event RoutedEventHandler? AddTabButtonClick;
+
+    private void AddTab(object sender, RoutedEventArgs args) => AddTabButtonClick?.Invoke(this, args);
+
     public UIElement? Tabs
     {
         get => TabHost.Content as UIElement;

@@ -149,3 +149,38 @@ Bar.LogoLeftClick = LogoBehavior.Action;
 Bar.LogoRightClick = LogoBehavior.Menu;
 Bar.LogoInvoked += (_, _) => OpenWorkspace();
 ```
+
+## New tab button
+
+The plus button requests a new tab. Your app creates and selects it, so it controls content, naming and any limit on open documents. Hiding tabs hides the button as well.
+
+**WinUI 3** uses the native TabView inside `CommandBar.Tabs`. Set `IsAddTabButtonVisible="True"` and handle `AddTabButtonClick` on that TabView. You can also use its native `AddTabButtonCommand`.
+
+```csharp
+private void NewTab(TabView sender, object args)
+{
+    var tab = new TabViewItem { Header = "Untitled" };
+    sender.TabItems.Add(tab);
+    sender.SelectedItem = tab;
+}
+```
+
+**WPF** exposes the same opt-in on the FluentX command bar. Keep your existing header-only TabControl inside `CommandBar.Tabs`.
+
+```xml
+<fx:CommandBar x:Name="Bar" IsAddTabButtonVisible="True" AddTabButtonClick="NewTab">
+    <!-- Your existing CommandBar.Tabs goes here. -->
+</fx:CommandBar>
+```
+
+```csharp
+private void NewTab(object sender, RoutedEventArgs args)
+{
+    var tabs = (TabControl)Bar.Tabs!;
+    var tab = new TabItem { Header = "Untitled", Height = 36 };
+    tabs.Items.Add(tab);
+    tabs.SelectedItem = tab;
+}
+```
+
+For a bound tab strip, add the new document to your source collection instead. In the galleries, toggle **New tab button** to preview either layout. WinUI provides native close buttons. WPF supports middle-click or Ctrl+W for tabs created with the plus button and mouse-wheel scrolling for overflow.

@@ -8,3 +8,4 @@
 - Added optional full-height tabs and DPI-aware gallery layout checks for both frameworks.
 - Added QuickActionPlacement to hide the lightning button or place it before the window controls or on either side of search.
 - Added an optional logo before tabs with independent left and right actions and native application menus.
+- Added optional new-tab controls and gallery examples for creating, selecting and closing tabs.

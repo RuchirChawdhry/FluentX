@@ -46,13 +46,32 @@ public sealed partial class MainWindow : Window
             if (index >= 0) Apply(index);
             else Hint.Text = "Try Iris, Mint, Peach or Neutral.";
         };
+        ShowAdd.Checked += (_, _) => Tabs.IsAddTabButtonVisible = true;
+        ShowAdd.Unchecked += (_, _) => Tabs.IsAddTabButtonVisible = false;
         Tabs.SelectionChanged += (_, _) =>
         {
-            Heading.Text = Tabs.SelectedIndex == 1 ? "Commands" : "Title bar";
+            Heading.Text = Tabs.SelectedIndex > 0 ? ((TabViewItem)Tabs.SelectedItem).Header.ToString() : "Title bar";
             Hint.Text = Tabs.SelectedIndex == 1
                 ? "Type Iris, Mint, Peach or Neutral in the title bar and press Enter."
                 : "Choose a title bar color.";
         };
+    }
+
+    private int nextTab;
+
+    private void NewTab(TabView sender, object args)
+    {
+        var item = new TabViewItem { Header = $"Tab {++nextTab}" };
+        sender.TabItems.Add(item);
+        sender.Width = 378;
+        sender.SelectedItem = item;
+    }
+
+    private void CloseTab(TabView sender, TabViewTabCloseRequestedEventArgs args)
+    {
+        if (!args.Tab.IsClosable) return;
+        sender.TabItems.Remove(args.Tab);
+        if (sender.TabItems.Count == 2) sender.Width = 268;
     }
 
     private void CloseWindow(object sender, RoutedEventArgs args) => Close();
@@ -70,6 +89,7 @@ public sealed partial class MainWindow : Window
     {
         bool hide = NoTabs.IsChecked == true;
         FullHeight.IsEnabled = !hide;
+        ShowAdd.IsEnabled = !hide;
         Bar.Tabs!.Visibility = hide ? Visibility.Collapsed : Visibility.Visible;
         Bar.FullHeightTabs = FullHeight.IsChecked == true;
     }
