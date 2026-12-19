@@ -29,9 +29,10 @@ jobs:
         with:
           global-json-file: global.json
       - name: Install Task
-        run: |
-          ./scripts/tools.ps1 -TaskOnly
-          (Get-Command task.exe).Source | Split-Path | Out-File $env:GITHUB_PATH -Append
+        uses: go-task/setup-task@v2
+        with:
+          version: '3.55.0'
+          checksum: 'f2f584bb9707daddd351c60e95f18ccee0d9215e95153364a09d78a08a9e5a4c'
       - name: Build solution
         run: task build CONFIG=Release
       - name: Test WPF
