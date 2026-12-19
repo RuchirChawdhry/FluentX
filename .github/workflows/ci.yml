@@ -17,23 +17,27 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7.0.1
+      - name: Check pinned SDK
+        id: sdk
+        run: |
+          $version = (Get-Content global.json -Raw | ConvertFrom-Json).sdk.version
+          if ($version -notin (dotnet --list-sdks | ForEach-Object { ($_ -split ' ')[0] })) {
+            'missing=true' >> $env:GITHUB_OUTPUT
+          }
       - uses: actions/setup-dotnet@v6.1.0
+        if: steps.sdk.outputs.missing == 'true'
         with:
           global-json-file: global.json
-      - name: Install repository tools
-        run: |
-          ./scripts/tools.ps1
-          (Get-Command task.exe).Source | Split-Path | Out-File $env:GITHUB_PATH -Append
       - name: Build solution
-        run: task build CONFIG=Release
+        run: dotnet build FluentX.slnx -c Release
       - name: Test WPF
         timeout-minutes: 2
-        run: task test:wpf CONFIG=Release
+        run: dotnet test test/TitleBar/FluentX.TitleBar.Wpf.Tests --no-build -c Release --results-directory .artifacts/test/Wpf --filter "TestCategory!=Desktop"
       - name: Test WinUI
         timeout-minutes: 2
-        run: task test:winui CONFIG=Release
+        run: dotnet test test/TitleBar/FluentX.TitleBar.WinUI.Tests --no-build -c Release --results-directory .artifacts/test/WinUI --filter "TestCategory!=Desktop"
       - name: Pack existing binaries
-        run: task pack CONFIG=Release
+        run: dotnet pack FluentX.slnx --no-build -c Release
       - name: Verify package consumers
         run: ./scripts/verify-packages.ps1 -Configuration Release
       - uses: actions/upload-artifact@v7.0.2
