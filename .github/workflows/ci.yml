@@ -2,7 +2,17 @@ name: CI
 on:
   push:
     branches: [main]
+    # README.md is embedded in both packages and must still trigger validation.
+    paths-ignore: &docs
+      - 'docs/**'
+      - 'wiki/**'
+      - 'website/**'
+      - 'screenshots/**'
+      - 'CHANGELOG.md'
+      - 'ROADMAP.md'
+      - 'AGENTS.md'
   pull_request:
+    paths-ignore: *docs
   workflow_call:
 
 # Supersede regular branch/PR validation. Release callers keep a unique group.
@@ -47,12 +57,9 @@ jobs:
         run: |
           ./scripts/ci-solution.ps1
           task build CONFIG=Release
-      - name: Test WPF
+      - name: Test WPF and WinUI in parallel
         timeout-minutes: 2
-        run: task test:wpf CONFIG=Release
-      - name: Test WinUI
-        timeout-minutes: 2
-        run: task test:winui CONFIG=Release
+        run: task test CONFIG=Release
       - name: Pack existing binaries
         run: task pack CONFIG=Release
       - name: Verify package consumers

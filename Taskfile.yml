@@ -13,10 +13,8 @@ tasks:
     cmds:
       - dotnet build {{.SOLUTION}} -c {{.CONFIG}}
   test:
-    desc: Run non-desktop tests for both frameworks without building
-    cmds:
-      - task: test:wpf
-      - task: test:winui
+    desc: Run non-desktop tests for both frameworks in parallel without building
+    deps: [test:wpf, test:winui]
   test:wpf:
     desc: Run WPF tests without building
     cmds:
