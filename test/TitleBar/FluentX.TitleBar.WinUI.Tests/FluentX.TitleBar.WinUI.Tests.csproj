@@ -2,6 +2,8 @@
   <PropertyGroup>
     <GenerateRuntimeConfigurationFiles>true</GenerateRuntimeConfigurationFiles>
     <WindowsPackageType>None</WindowsPackageType>
+    <!-- Layout and metadata tests run without an installed desktop runtime. -->
+    <WindowsAppSdkBootstrapInitialize>false</WindowsAppSdkBootstrapInitialize>
     <PlatformTarget>x64</PlatformTarget>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <IsTestProject>true</IsTestProject>
