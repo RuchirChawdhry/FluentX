@@ -20,17 +20,22 @@ jobs:
       - uses: actions/setup-dotnet@v6.1.0
         with:
           global-json-file: global.json
-      - name: Build, test and verify package consumers
-        shell: pwsh
+      - name: Install repository tools
         run: |
           ./scripts/tools.ps1
-          task build CONFIG=Release
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          task test CONFIG=Release
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          task pack CONFIG=Release
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          ./scripts/verify-packages.ps1 -Configuration Release
+          (Get-Command task.exe).Source | Split-Path | Out-File $env:GITHUB_PATH -Append
+      - name: Build solution
+        run: task build CONFIG=Release
+      - name: Test WPF
+        timeout-minutes: 2
+        run: task test:wpf CONFIG=Release
+      - name: Test WinUI
+        timeout-minutes: 2
+        run: task test:winui CONFIG=Release
+      - name: Pack existing binaries
+        run: task pack CONFIG=Release
+      - name: Verify package consumers
+        run: ./scripts/verify-packages.ps1 -Configuration Release
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: FluentX
