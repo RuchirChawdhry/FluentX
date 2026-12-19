@@ -15,6 +15,8 @@ permissions:
 jobs:
   validate:
     runs-on: windows-latest
+    env:
+      NUGET_PACKAGES: ${{ github.workspace }}/.artifacts/nuget/packages
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Check pinned SDK
@@ -33,6 +35,13 @@ jobs:
         with:
           version: '3.55.0'
           checksum: 'f2f584bb9707daddd351c60e95f18ccee0d9215e95153364a09d78a08a9e5a4c'
+      - name: Cache NuGet packages
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ env.NUGET_PACKAGES }}
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('global.json', 'Directory.*.props', '**/*.csproj', '**/packages.lock.json', '**/NuGet.config') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
       - name: Build solution
         run: task build CONFIG=Release
       - name: Test WPF

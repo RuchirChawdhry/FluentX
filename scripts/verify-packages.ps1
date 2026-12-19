@@ -2,6 +2,7 @@ param([string]$Configuration = 'Debug')
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path "$PSScriptRoot/.."
 $feed = Resolve-Path "$root/.artifacts/package/$Configuration"
+$fallback = $env:NUGET_PACKAGES ?? "$HOME/.nuget/packages"
 New-Item -ItemType Directory -Force "$root/.artifacts/consumers" | Out-Null
 Copy-Item "$root/samples/LayoutInspector.cs" "$root/.artifacts/consumers/" -Force
 foreach ($ui in 'Wpf', 'WinUI') {
@@ -21,6 +22,6 @@ foreach ($ui in 'Wpf', 'WinUI') {
     $source -replace '<ProjectReference .+?/>', "<PackageReference Include=`"$package`" VersionOverride=`"$version`" />" |
         Set-Content $project
     $hash = (Get-FileHash "$feed/$package.$version.nupkg").Hash.Substring(0, 12)
-    dotnet build $project --artifacts-path "$root/.artifacts/smoke" -c $Configuration -p:RestoreAdditionalProjectSources="$feed" -p:RestoreFallbackFolders="$HOME/.nuget/packages" -p:RestorePackagesPath="$root/.artifacts/consumer-packages/$hash"
+    dotnet build $project --artifacts-path "$root/.artifacts/smoke" -c $Configuration -p:RestoreAdditionalProjectSources="$feed" -p:RestoreFallbackFolders="$fallback" -p:RestorePackagesPath="$root/.artifacts/consumer-packages/$hash"
     if ($LASTEXITCODE) { throw "$ui consumer failed" }
 }
