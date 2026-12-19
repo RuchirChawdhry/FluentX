@@ -27,6 +27,6 @@ task gallery:winui
 
 `task test` runs non-desktop tests in both packages. Desktop tests use the explicit `Desktop` category. After building, run a focused scenario on an interactive Windows desktop with `task test:wpf FILTER=FullyQualifiedName~GalleryLayoutTests.TitleBarAlignment`. Use `task test:layout` for the complete gallery suite. The WinUI gallery and desktop tests use Microsoft.Windows.CsWin32 privately for window DPI. Neither title bar package requires it.
 
-Use `task test:winui FILTER=FullyQualifiedName~ReservesBothSides` for a single check. Tests and packing reuse existing binaries. Pass CONFIG=Release consistently to build, test and pack for release builds. Packages land in .artifacts/package/{configuration}. The package check compiles both samples against the local feed with separate restore caches.
+Use `task test:winui FILTER=FullyQualifiedName~ReservesBothSides` for a single check. Tests and packing reuse existing binaries. Pass CONFIG=Release consistently to build, test and pack for release builds. Packages land in .artifacts/package/{configuration}. Local builds include both galleries. CI builds the libraries and tests first, then compiles both galleries together against the local NuGet feed. Their isolated restore directory is keyed by both package hashes.
 
 See [architecture](docs/adr/0001-title-bar.md), [roadmap](ROADMAP.md) and [changes](CHANGELOG.md). MIT licensed.

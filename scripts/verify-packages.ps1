@@ -5,7 +5,9 @@ $feed = Resolve-Path "$root/.artifacts/package/$Configuration"
 $fallback = $env:NUGET_PACKAGES ?? "$HOME/.nuget/packages"
 New-Item -ItemType Directory -Force "$root/.artifacts/consumers" | Out-Null
 Copy-Item "$root/samples/LayoutInspector.cs" "$root/.artifacts/consumers/" -Force
-foreach ($ui in 'Wpf', 'WinUI') {
+$version = (Select-Xml -Path "$root/Directory.Build.props" -XPath '//Version').Node.InnerText
+$solution = [xml]'<Solution />'
+$hashes = foreach ($ui in 'Wpf', 'WinUI') {
     $name = "FluentX.Gallery.$ui"
     $dir = "$root/.artifacts/consumers/$ui"
     New-Item -ItemType Directory -Force $dir | Out-Null
@@ -18,10 +20,18 @@ foreach ($ui in 'Wpf', 'WinUI') {
     $source = Get-Content "$root/samples/$name/$name.csproj" -Raw
     $project = "$dir/Consumer.$ui.csproj"
     $package = "FluentX.TitleBar.$ui"
-    $version = (Select-Xml -Path "$root/Directory.Build.props" -XPath '//Version').Node.InnerText
+
+    if ($source -notmatch '<ProjectReference .+?/>') { throw "Missing project reference in $name" }
     $source -replace '<ProjectReference .+?/>', "<PackageReference Include=`"$package`" VersionOverride=`"$version`" />" |
         Set-Content $project
-    $hash = (Get-FileHash "$feed/$package.$version.nupkg").Hash.Substring(0, 12)
-    dotnet build $project --artifacts-path "$root/.artifacts/smoke" -c $Configuration -p:RestoreAdditionalProjectSources="$feed" -p:RestoreFallbackFolders="$fallback" -p:RestorePackagesPath="$root/.artifacts/consumer-packages/$hash"
-    if ($LASTEXITCODE) { throw "$ui consumer failed" }
+    $entry = $solution.CreateElement('Project')
+    $entry.SetAttribute('Path', "$ui/Consumer.$ui.csproj")
+    $null = $solution.DocumentElement.AppendChild($entry)
+    (Get-FileHash "$feed/$package.$version.nupkg").Hash.Substring(0, 12)
 }
+# Share one MSBuild invocation, isolated from previous builds of the same package versions.
+$consumerSolution = "$root/.artifacts/consumers/Consumers.slnx"
+$solution.Save($consumerSolution)
+$cache = "$root/.artifacts/consumer-packages/$($hashes -join '-')"
+dotnet build $consumerSolution --artifacts-path "$root/.artifacts/smoke" -c $Configuration -p:RestoreAdditionalProjectSources="$feed" -p:RestoreFallbackFolders="$fallback" -p:RestorePackagesPath="$cache"
+if ($LASTEXITCODE) { throw 'Package consumer build failed' }

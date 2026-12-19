@@ -1,6 +1,7 @@
 version: '3'
 
 vars:
+  SOLUTION: '{{default "FluentX.slnx" .SOLUTION}}'
   CONFIG: '{{default "Debug" .CONFIG}}'
   FILTER: '{{default "TestCategory!=Desktop" .FILTER}}'
 
@@ -10,7 +11,7 @@ tasks:
   build:
     desc: Build both components, galleries and tests
     cmds:
-      - dotnet build FluentX.slnx -c {{.CONFIG}}
+      - dotnet build {{.SOLUTION}} -c {{.CONFIG}}
   test:
     desc: Run non-desktop tests for both frameworks without building
     cmds:
@@ -27,7 +28,7 @@ tasks:
   pack:
     desc: Package the existing binaries
     cmds:
-      - dotnet pack FluentX.slnx --no-build -c {{.CONFIG}}
+      - dotnet pack {{.SOLUTION}} --no-build -c {{.CONFIG}}
   gallery:wpf:
     desc: Launch the built WPF sample
     cmds:

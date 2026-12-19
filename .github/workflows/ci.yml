@@ -16,6 +16,7 @@ jobs:
   validate:
     runs-on: windows-latest
     env:
+      SOLUTION: .artifacts/CI.slnx
       NUGET_PACKAGES: ${{ github.workspace }}/.artifacts/nuget/packages
     steps:
       - uses: actions/checkout@v7.0.1
@@ -43,7 +44,9 @@ jobs:
           restore-keys: |
             nuget-${{ runner.os }}-${{ runner.arch }}-
       - name: Build solution
-        run: task build CONFIG=Release
+        run: |
+          ./scripts/ci-solution.ps1
+          task build CONFIG=Release
       - name: Test WPF
         timeout-minutes: 2
         run: task test:wpf CONFIG=Release
