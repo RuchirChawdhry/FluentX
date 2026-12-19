@@ -9,7 +9,7 @@ Opinionated XAML components for Windows desktop applications. Each framework shi
 | FluentX.TitleBar.Wpf | WPF UI FluentWindow | [WPF gallery](https://github.com/RuchirChawdhry/FluentX/tree/main/samples/FluentX.Gallery.Wpf) |
 | FluentX.TitleBar.WinUI | WinUI 3 Window | [WinUI gallery](https://github.com/RuchirChawdhry/FluentX/tree/main/samples/FluentX.Gallery.WinUI) |
 
-[Integrate a title bar](https://github.com/RuchirChawdhry/FluentX/blob/main/docs/components/titlebar.md) with native tabs, centered command search, a lightning action and a configurable background. In the galleries, press Ctrl+K and enter Iris, Mint or Peach.
+[Read the documentation](https://ruchirchawdhry.github.io/FluentX/) for installation, framework quickstarts and practical examples. FluentX integrates native tabs, centered command search, a lightning action and a configurable background. In the galleries, press Ctrl+K and enter Iris, Mint or Peach.
 
 ## Develop on Windows x64
 
