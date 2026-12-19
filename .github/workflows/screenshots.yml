@@ -130,9 +130,8 @@ jobs:
         with:
           name: fluentx-screenshot-winui
           path: screenshots/gallery/winui
-      - name: Commit PNGs and open a PR
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Commit and push changed PNGs
+        id: screenshots-branch
         run: |
           set -euo pipefail
           for gallery in wpf winui; do
@@ -152,6 +151,24 @@ jobs:
           git switch -c "$branch"
           git commit -m 'docs: refresh FluentX gallery screenshots'
           git push origin "HEAD:refs/heads/$branch"
-          gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
-            --title 'Refresh FluentX gallery screenshots' \
-            --body "WinApp captures for the WPF and WinUI galleries. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+
+      - name: Open screenshot PR
+        if: steps.screenshots-branch.outputs.branch != ''
+        env:
+          GH_TOKEN: ${{ secrets.GALLERY_SCREENSHOTS_PR_TOKEN || github.token }}
+          SCREENSHOT_BRANCH: ${{ steps.screenshots-branch.outputs.branch }}
+        run: |
+          set -euo pipefail
+          compare="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...${SCREENSHOT_BRANCH}?expand=1"
+          if url=$(gh api --method POST "repos/$GITHUB_REPOSITORY/pulls" \
+            -f base=main -f "head=$SCREENSHOT_BRANCH" \
+            -f 'title=Refresh FluentX gallery screenshots' \
+            -f "body=WinApp captures for the WPF and WinUI galleries. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --jq '.html_url'); then
+            printf '[Screenshot PR](%s)\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+          else
+            printf 'Screenshots were pushed. [Open the PR manually](%s).\n' "$compare" >> "$GITHUB_STEP_SUMMARY"
+            echo '::error::Screenshot PR creation failed. Check the API error above. If GitHub blocks the workflow token, configure GALLERY_SCREENSHOTS_PR_TOKEN with Pull requests: Read and write on FluentX.'
+            exit 1
+          fi
