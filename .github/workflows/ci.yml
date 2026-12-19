@@ -28,16 +28,20 @@ jobs:
         if: steps.sdk.outputs.missing == 'true'
         with:
           global-json-file: global.json
+      - name: Install Task
+        run: |
+          ./scripts/tools.ps1 -TaskOnly
+          (Get-Command task.exe).Source | Split-Path | Out-File $env:GITHUB_PATH -Append
       - name: Build solution
-        run: dotnet build FluentX.slnx -c Release
+        run: task build CONFIG=Release
       - name: Test WPF
         timeout-minutes: 2
-        run: dotnet test test/TitleBar/FluentX.TitleBar.Wpf.Tests --no-build -c Release --results-directory .artifacts/test/Wpf --filter "TestCategory!=Desktop"
+        run: task test:wpf CONFIG=Release
       - name: Test WinUI
         timeout-minutes: 2
-        run: dotnet test test/TitleBar/FluentX.TitleBar.WinUI.Tests --no-build -c Release --results-directory .artifacts/test/WinUI --filter "TestCategory!=Desktop"
+        run: task test:winui CONFIG=Release
       - name: Pack existing binaries
-        run: dotnet pack FluentX.slnx --no-build -c Release
+        run: task pack CONFIG=Release
       - name: Verify package consumers
         run: ./scripts/verify-packages.ps1 -Configuration Release
       - uses: actions/upload-artifact@v7.0.2
