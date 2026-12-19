@@ -1,3 +1,4 @@
+using TitleBarMaterial = FluentX.TitleBar.WinUI.TitleBarMaterial;
 using LogoBehavior = FluentX.TitleBar.WinUI.LogoBehavior;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -97,9 +98,23 @@ public sealed partial class MainWindow : Window
     private void ShowShortcuts(object sender, RoutedEventArgs args) =>
         Hint.Text = "Ctrl+K focuses command search. Enter applies a color.";
 
-    private void ChangeTheme(object sender, RoutedEventArgs args) =>
+    private void PickAero(object sender, RoutedEventArgs args)
+    {
+        bool dark = ReferenceEquals(sender, AeroDark);
+        (dark ? DarkMode : LightMode).IsChecked = true;
+        Surface.RequestedTheme = dark ? ElementTheme.Dark : ElementTheme.Light;
+        SystemBackdrop ??= new Microsoft.UI.Xaml.Media.DesktopAcrylicBackdrop();
+        Bar.Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
+        Bar.Material = TitleBarMaterial.Aero;
+        Hint.Text = dark ? "Aero Dark applied." : "Aero Light applied.";
+    }
+
+    private void ChangeTheme(object sender, RoutedEventArgs args)
+    {
+        if (Bar.Material == TitleBarMaterial.Aero) Apply(current);
         Surface.RequestedTheme = DarkMode.IsChecked == true ? ElementTheme.Dark
             : LightMode.IsChecked == true ? ElementTheme.Light : ElementTheme.Default;
+    }
 
     private void ChangeTabs(object sender, RoutedEventArgs args)
     {
@@ -126,6 +141,8 @@ public sealed partial class MainWindow : Window
 
     private void Apply(int index)
     {
+        Bar.Material = TitleBarMaterial.Standard;
+        SystemBackdrop = null;
         current = index;
         BindPalette();
         Hint.Text = $"Title bar color set to {names[index]}.";

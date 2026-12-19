@@ -1,3 +1,4 @@
+using TitleBarMaterial = FluentX.TitleBar.Desktop.TitleBarMaterial;
 using LogoBehavior = FluentX.TitleBar.Desktop.LogoBehavior;
 using System.Windows;
 using System.Windows.Controls;
@@ -132,8 +133,19 @@ public sealed partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     private void ShowShortcuts(object sender, RoutedEventArgs args) =>
         Hint.Text = "Ctrl+K focuses command search. Enter applies a color.";
 
+    private void PickAero(object sender, RoutedEventArgs args)
+    {
+        bool dark = ReferenceEquals(sender, AeroDark);
+        (dark ? DarkMode : LightMode).IsChecked = true;
+        Bar.Material = TitleBarMaterial.Aero;
+        Bar.Background = Brushes.Transparent;
+        ApplyTheme();
+        Hint.Text = dark ? "Aero Dark applied." : "Aero Light applied.";
+    }
+
     private void ChangeTheme(object sender, RoutedEventArgs args)
     {
+        if (Bar.Material == TitleBarMaterial.Aero) Apply(current);
         if (IsInitialized) ApplyTheme();
     }
 
@@ -142,7 +154,11 @@ public sealed partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         if (SystemParameters.HighContrast || SelectedTheme is not { } theme)
             ApplicationThemeManager.ApplySystemTheme();
         else
-            ApplicationThemeManager.Apply(theme, Wpf.Ui.Controls.WindowBackdropType.None);
+        {
+            WindowBackdropType = Bar.Material == TitleBarMaterial.Aero
+                ? Wpf.Ui.Controls.WindowBackdropType.Acrylic : Wpf.Ui.Controls.WindowBackdropType.None;
+            ApplicationThemeManager.Apply(theme, WindowBackdropType);
+        }
     }
 
     private void ChangeTabs(object sender, RoutedEventArgs args)
@@ -159,6 +175,8 @@ public sealed partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 
     private void Apply(int index)
     {
+        Bar.Material = TitleBarMaterial.Standard;
+        WindowBackdropType = Wpf.Ui.Controls.WindowBackdropType.None;
         current = index;
         Bar.SetResourceReference(BackgroundProperty, index == colors.Length ? "ApplicationBackgroundBrush" : names[index] + "Brush");
         Hint.Text = $"Title bar color set to {names[index]}.";

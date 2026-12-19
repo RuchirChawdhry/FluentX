@@ -35,6 +35,7 @@ public sealed partial class CommandBar : UserControl
         BeforeSearch.SizeChanged += (_, _) => DispatcherQueue.TryEnqueue(ArrangeSearch);
         AfterSearch.SizeChanged += (_, _) => DispatcherQueue.TryEnqueue(ArrangeSearch);
         InitializeLogo();
+        InitializeMaterial();
         LayoutUpdated += (_, _) => UpdateGeometry();
         Loaded += (_, _) =>
         {

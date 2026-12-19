@@ -15,6 +15,19 @@
                 </ResourceDictionary.ThemeDictionaries>
             </ResourceDictionary>
         </Grid.Resources>
+        <Grid x:Name="Glass" Visibility="Collapsed" IsHitTestVisible="False">
+            <Border x:Name="Reflections" BorderThickness="1,1,1,0" BorderBrush="#AEFFFFFF"/>
+            <Border BorderThickness="0,0,0,1" BorderBrush="#6532526B"/>
+            <Border x:Name="CaptionGlass" HorizontalAlignment="Right" VerticalAlignment="Top"
+                BorderThickness="1,0,1,1" BorderBrush="#A5132A40" CornerRadius="0,0,5,5">
+                <Grid>
+                    <Border x:Name="CloseGlass" HorizontalAlignment="Right" CornerRadius="0,0,4,0"
+                        BorderThickness="1,0,0,0" BorderBrush="#80341414"/>
+                    <Border x:Name="CaptionDivider" HorizontalAlignment="Left" Width="1" Background="#73405970"/>
+                    <Border BorderThickness="1" BorderBrush="#79FFFFFF" CornerRadius="0,0,4,4"/>
+                </Grid>
+            </Border>
+        </Grid>
         <TitleBar x:Name="Chrome" Background="{ThemeResource ChromeOverlay}">
             <TitleBar.Resources>
                 <VerticalAlignment x:Key="TitleBarLeftHeaderVerticalAlignment">Bottom</VerticalAlignment>

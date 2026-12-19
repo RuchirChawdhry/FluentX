@@ -50,6 +50,37 @@ Bar.QuickAction.Click += (_, _) => NewDocument();
 
 OpenFile and NewDocument belong to the host application. The search field grows to 440 DIPs and switches to a search button below 160 DIPs of available space. Bind Ctrl+K to Bar.FocusSearch() as shown in the galleries. The samples demonstrate three theme-aware color commands.
 
+## Aero Light and Aero Dark
+
+Choose **Aero Light** or **Aero Dark** in either gallery. These presets combine the
+selected host theme with the optional Aero material. Choosing a palette or a
+standard theme returns to the standard material. The title bar keeps its height,
+tab settings, commands and platform caption controls.
+
+```xml
+<fx:CommandBar x:Name="Bar" Material="Aero" Background="Transparent"/>
+```
+
+Both packages expose `TitleBarMaterial.Standard` (the default) and
+`TitleBarMaterial.Aero`. The Aero tint follows the active WPF UI application
+theme or WinUI element theme. Use `RequestedTheme="Dark"` or
+`RequestedTheme="Light"` on the WinUI root, or select a WPF UI theme with
+`ApplicationThemeManager.Apply`. Switch back with `Bar.Material = TitleBarMaterial.Standard;`.
+
+The material adds a translucent tint, reflections and a caption highlight. It
+does not replace the OS compositor or change the host window backdrop. For
+desktop blur, keep the title row and its ancestors transparent, give the body
+an opaque background and opt in at the window level.
+
+- WinUI 3 uses `SystemBackdrop = new Microsoft.UI.Xaml.Media.DesktopAcrylicBackdrop();`
+  in the window after initialization. Keep the usual `Bar.Attach(this)` call.
+- WPF UI uses `WindowBackdropType="Acrylic"` on the extended `FluentWindow`.
+  When applying a theme programmatically, pass the same backdrop type.
+
+Windows controls whether the desktop is visible through the material. With
+transparency disabled, the reflections remain on the fallback surface.
+Windows contrast themes take precedence over the decoration.
+
 ## Dark mode and Windows contrast themes
 
 The title bar inherits the host theme. Leave Background unset to show the host surface. To tint the title bar, supply a brush with light and dark variants. A fixed brush stays the same color across theme changes.

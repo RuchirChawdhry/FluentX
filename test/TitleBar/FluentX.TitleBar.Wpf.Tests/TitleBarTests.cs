@@ -37,6 +37,28 @@ public sealed class TitleBarTests
     }
 
     [STATestMethod]
+    public void AeroRespectsContrastAndRestoresPalette()
+    {
+        var bar = new Bar { Background = System.Windows.Media.Brushes.Navy };
+        var glass = (System.Windows.Controls.Grid)bar.FindName("Glass");
+        var contrast = System.Windows.SystemParameters.HighContrastKey;
+        bar.Resources[contrast] = false;
+        Assert.AreEqual(System.Windows.Visibility.Collapsed, glass.Visibility);
+        bar.Material = FluentX.TitleBar.Desktop.TitleBarMaterial.Aero;
+        bar.Measure(new System.Windows.Size(900, 56));
+        bar.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        Assert.AreEqual(System.Windows.Visibility.Visible, glass.Visibility);
+        Assert.IsInstanceOfType<System.Windows.Media.LinearGradientBrush>(glass.Background);
+        bar.Resources[contrast] = true;
+        Assert.AreEqual(0d, glass.Opacity);
+        bar.Resources[contrast] = false;
+        Assert.AreEqual(1d, glass.Opacity);
+        bar.Material = FluentX.TitleBar.Desktop.TitleBarMaterial.Standard;
+        Assert.AreEqual(System.Windows.Visibility.Collapsed, glass.Visibility);
+        Assert.AreSame(System.Windows.Media.Brushes.Navy, bar.Background);
+    }
+
+    [STATestMethod]
     public void FullHeightIsOptInAndReversible()
     {
         var item = new System.Windows.Controls.TabItem { Header = "Project", Height = 36 };

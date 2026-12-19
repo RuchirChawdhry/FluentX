@@ -3,11 +3,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:fx="using:FluentX.TitleBar.WinUI"
     Title="FluentX Gallery · WinUI" >
-    <Grid x:Name="Surface" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+    <Grid x:Name="Surface">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
+        <Border Grid.Row="1" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"/>
         <fx:CommandBar x:Name="Bar" QuickActionPlacement="BeforeMinimize"
             LogoLeftClick="Menu" LogoRightClick="Menu">
             <fx:CommandBar.Logo>
@@ -59,6 +60,8 @@
                 <Button x:Name="Iris" Content="Iris" Background="{ThemeResource IrisBrush}" Padding="20,8" Margin="0,0,8,0" Click="Pick"/>
                 <Button x:Name="Mint" Content="Mint" Background="{ThemeResource MintBrush}" Padding="20,8" Margin="0,0,8,0" Click="Pick"/>
                 <Button x:Name="Peach" Content="Peach" Background="{ThemeResource PeachBrush}" Padding="20,8" Margin="0,0,8,0" Click="Pick"/>
+                <Button x:Name="AeroLight" Content="Aero Light" Padding="16,8" Margin="12,0,8,0" Click="PickAero"/>
+                <Button x:Name="AeroDark" Content="Aero Dark" Padding="16,8" Click="PickAero"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
                 <RadioButton Content="System" IsChecked="True" Margin="0,0,16,0" Click="ChangeTheme"/>

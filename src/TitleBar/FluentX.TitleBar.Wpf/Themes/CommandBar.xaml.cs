@@ -21,6 +21,7 @@ public sealed partial class CommandBar : UserControl
         AddButton.Width = AddButton.Height = metrics.Control;
         AddButton.Margin = new Thickness(metrics.CompactGap, 0, metrics.CompactGap, 0);
         InitializeLogo();
+        InitializeMaterial();
         Loaded += (_, _) => PlaceQuickAction();
         SizeChanged += (_, _) => ArrangeSearch();
         LeadingGroup.SizeChanged += (_, _) => ArrangeSearch();

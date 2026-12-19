@@ -44,6 +44,10 @@ Click LightMode RadioButton
 Shot 'theme-light'
 Click DarkMode RadioButton
 Shot 'theme-dark'
+Invoke-Control AeroLight invoke Button
+Shot 'theme-aero-light'
+Invoke-Control AeroDark invoke Button
+Shot 'theme-aero-dark'
 Click System RadioButton
 Shot 'theme-system'
 

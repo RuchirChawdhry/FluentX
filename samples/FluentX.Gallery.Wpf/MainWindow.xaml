@@ -4,11 +4,12 @@
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:fx="clr-namespace:FluentX.TitleBar.Desktop;assembly=FluentX.TitleBar.Wpf"
     Title="FluentX Gallery · WPF" Width="980" Height="444" ExtendsContentIntoTitleBar="True">
-    <Grid Background="{DynamicResource ApplicationBackgroundBrush}">
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
+        <Border Grid.Row="1" Background="{DynamicResource ApplicationBackgroundBrush}"/>
         <fx:CommandBar x:Name="Bar" QuickActionPlacement="BeforeMinimize"
             IsAddTabButtonVisible="{Binding IsChecked, ElementName=ShowAdd}" AddTabButtonClick="NewTab"
             LogoLeftClick="Menu" LogoRightClick="Menu">
@@ -68,11 +69,13 @@
                 <Button Content="Iris" Background="{DynamicResource IrisBrush}" Padding="20,8" Margin="0,0,8,0" Click="Pick"/>
                 <Button Content="Mint" Background="{DynamicResource MintBrush}" Padding="20,8" Margin="0,0,8,0" Click="Pick"/>
                 <Button Content="Peach" Background="{DynamicResource PeachBrush}" Padding="20,8" Margin="0,0,8,0" Click="Pick"/>
+                <Button x:Name="AeroLight" Content="Aero Light" Padding="16,8" Margin="12,0,8,0" Click="PickAero"/>
+                <Button x:Name="AeroDark" Content="Aero Dark" Padding="16,8" Click="PickAero"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
-                <RadioButton Content="System" IsChecked="True" Margin="0,0,16,0" Checked="ChangeTheme"/>
-                <RadioButton x:Name="LightMode" Content="Light" Margin="0,0,16,0" Checked="ChangeTheme"/>
-                <RadioButton x:Name="DarkMode" Content="Dark" Margin="0,0,24,0" Checked="ChangeTheme"/>
+                <RadioButton Content="System" IsChecked="True" Margin="0,0,16,0" Click="ChangeTheme"/>
+                <RadioButton x:Name="LightMode" Content="Light" Margin="0,0,16,0" Click="ChangeTheme"/>
+                <RadioButton x:Name="DarkMode" Content="Dark" Margin="0,0,24,0" Click="ChangeTheme"/>
                 <CheckBox x:Name="NoTabs" Content="No tabs" Margin="0,0,16,0"
                     Checked="ChangeTabs" Unchecked="ChangeTabs"/>
                 <CheckBox x:Name="FullHeight" Margin="0,0,16,0" Content="Full-height tabs"

@@ -133,6 +133,31 @@ public sealed class GalleryLayoutTests
     [TestMethod]
     [DataRow("Wpf")]
     [DataRow("WinUI")]
+    public void AeroThemeSwitch(string framework) =>
+        WithGallery(framework, (window, dpi) =>
+        {
+            AutomationElement? Find(string name) => window.FindFirst(TreeScope.Descendants,
+                new PropertyCondition(AutomationElement.NameProperty, name));
+            void Pick(string name, string message, string theme)
+            {
+                Assert.IsTrue(SpinWait.SpinUntil(() => Find(name) != null, 5000), name);
+                ((InvokePattern)Find(name)!.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+                Assert.IsTrue(SpinWait.SpinUntil(() => Find(message) != null &&
+                    Find(theme) is { } radio &&
+                    ((SelectionItemPattern)radio.GetCurrentPattern(SelectionItemPattern.Pattern)).Current.IsSelected,
+                    5000), message);
+                var action = Find("Quick action")!.Current.BoundingRectangle;
+                Assert.AreEqual(36 * dpi / 96d, action.Width, 1d);
+                Assert.IsFalse(Find("Search or run a command")!.Current.IsOffscreen);
+            }
+            Pick("Aero Light", "Aero Light applied.", "Light");
+            Pick("Aero Dark", "Aero Dark applied.", "Dark");
+            Pick("Mint", "Title bar color set to Mint.", "Dark");
+        });
+
+    [TestMethod]
+    [DataRow("Wpf")]
+    [DataRow("WinUI")]
     public void IndependentComponents(string framework) =>
         WithGallery(framework, (window, dpi) =>
         {

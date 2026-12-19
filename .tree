@@ -48,6 +48,7 @@ src/TitleBar/FluentX.TitleBar.Wpf/Themes/CommandBar.xaml.cs
 src/TitleBar/FluentX.TitleBar.Wpf/Themes/CommandSearch.xaml
 src/TitleBar/FluentX.TitleBar.Wpf/Themes/CommandSearch.xaml.cs
 src/TitleBar/Logo.cs
+src/TitleBar/Material.cs
 src/TitleBar/QuickActionPlacement.cs
 test/TitleBar/FluentX.TitleBar.WinUI.Tests/FluentX.TitleBar.WinUI.Tests.csproj
 test/TitleBar/FluentX.TitleBar.WinUI.Tests/TitleBarTests.cs
