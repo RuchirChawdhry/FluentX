@@ -2,7 +2,7 @@ version: '3'
 
 vars:
   CONFIG: '{{default "Debug" .CONFIG}}'
-  FILTER: '{{default "FullyQualifiedName~TitleBar" .FILTER}}'
+  FILTER: '{{default "TestCategory!=Desktop" .FILTER}}'
 
 tasks:
   default:
@@ -12,7 +12,7 @@ tasks:
     cmds:
       - dotnet build FluentX.slnx -c {{.CONFIG}}
   test:
-    desc: Run both title bar suites without building
+    desc: Run non-desktop tests for both frameworks without building
     cmds:
       - task: test:wpf
       - task: test:winui
@@ -39,7 +39,7 @@ tasks:
   test:layout:
     desc: Launch both built galleries and verify tab heights and selection at the window DPI
     cmds:
-      - dotnet test test/TitleBar/FluentX.TitleBar.Wpf.Tests --no-build -c {{.CONFIG}} --results-directory .artifacts/test/Layout --filter "FullyQualifiedName~GalleryLayoutTests"
+      - dotnet test test/TitleBar/FluentX.TitleBar.Wpf.Tests --no-build -c {{.CONFIG}} --results-directory .artifacts/test/Layout --filter "TestCategory=Desktop"
   gallery:wpf:inspect:
     desc: Launch the built WPF gallery with layout guides
     cmds:

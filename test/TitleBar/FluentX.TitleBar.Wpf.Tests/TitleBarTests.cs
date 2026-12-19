@@ -6,6 +6,15 @@ namespace FluentX.Tests.Wpf;
 [TestClass]
 public sealed class TitleBarTests
 {
+    private static void Layout(Bar bar)
+    {
+        // Full-height tabs bind to ActualHeight, which is assigned during Arrange.
+        var size = new System.Windows.Size(900, 56);
+        bar.Measure(size);
+        bar.Arrange(new System.Windows.Rect(size));
+        bar.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+    }
+
     [TestMethod]
     [DataRow(1000, 180, 180, 440)]
     [DataRow(800, 150, 180, 416)]
@@ -24,8 +33,7 @@ public sealed class TitleBarTests
         var contrast = System.Windows.SystemParameters.HighContrastKey;
         bar.Resources[contrast] = false;
         bar.Resources[System.Windows.SystemColors.WindowBrushKey] = System.Windows.Media.Brushes.Yellow;
-        bar.Measure(new System.Windows.Size(900, 56));
-        bar.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        Layout(bar);
         Assert.AreSame(bar.Background, surface.Background);
 
         bar.Resources[contrast] = true;
@@ -45,8 +53,7 @@ public sealed class TitleBarTests
         bar.Resources[contrast] = false;
         Assert.AreEqual(System.Windows.Visibility.Collapsed, glass.Visibility);
         bar.Material = FluentX.TitleBar.Desktop.TitleBarMaterial.Aero;
-        bar.Measure(new System.Windows.Size(900, 56));
-        bar.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        Layout(bar);
         Assert.AreEqual(System.Windows.Visibility.Visible, glass.Visibility);
         Assert.IsInstanceOfType<System.Windows.Media.LinearGradientBrush>(glass.Background);
         bar.Resources[contrast] = true;
@@ -69,8 +76,7 @@ public sealed class TitleBarTests
         bar.Search.Visibility = System.Windows.Visibility.Collapsed;
         Assert.IsFalse(bar.FullHeightTabs);
         bar.FullHeightTabs = true;
-        bar.Measure(new System.Windows.Size(900, 56));
-        bar.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        Layout(bar);
         Assert.AreEqual(56d, tabs.MinHeight);
         Assert.AreEqual(56d, item.MinHeight);
         bar.FullHeightTabs = false;

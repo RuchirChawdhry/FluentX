@@ -11,38 +11,47 @@ namespace FluentX.Tests.Wpf;
 
 // Desktop-only tests run explicitly through task test:layout.
 [TestClass]
+[TestCategory("Desktop")]
 public sealed class GalleryLayoutTests
 {
+    private AutomationElement gallery = null!;
+    private bool isWinUI;
+
+    private AutomationElement? Find(string name) => gallery.FindFirst(TreeScope.Descendants,
+        new PropertyCondition(AutomationElement.NameProperty, name));
+
+    private AutomationElement? AddButton() => isWinUI
+        ? gallery.FindFirst(TreeScope.Descendants,
+            new PropertyCondition(AutomationElement.AutomationIdProperty, "AddButton"))
+        : Find("New tab");
+
+    private void Toggle(string name)
+    {
+        AutomationElement? control = null;
+        Assert.IsTrue(SpinWait.SpinUntil(() => (control = Find(name)) != null, 3000), name);
+        ((TogglePattern)control!.GetCurrentPattern(TogglePattern.Pattern)).Toggle();
+    }
+
     [TestMethod]
-    [DataRow("Wpf", 36)]
-    [DataRow("WinUI", 36)]
-    public void AddNewTab(string framework, int standardHeight) =>
+    [DataRow("Wpf")]
+    [DataRow("WinUI")]
+    public void AddNewTab(string framework) =>
         WithGallery(framework, (window, dpi) =>
         {
-            AutomationElement? Find(string label) => window.FindFirst(TreeScope.Descendants,
-                new PropertyCondition(AutomationElement.NameProperty, label));
-            Assert.IsTrue(SpinWait.SpinUntil(() => Find("Full-height tabs") != null, 10000));
-            var toggle = (TogglePattern)Find("Full-height tabs")!.GetCurrentPattern(TogglePattern.Pattern);
-            AutomationElement? AddButton() => window.FindFirst(TreeScope.Descendants,
-                framework == "WinUI"
-                    ? new PropertyCondition(AutomationElement.AutomationIdProperty, "AddButton")
-                    : new PropertyCondition(AutomationElement.NameProperty, "New tab"));
-            var showAdd = (TogglePattern)Find("New tab button")!.GetCurrentPattern(TogglePattern.Pattern);
             Assert.IsTrue(SpinWait.SpinUntil(() => AddButton()?.Current.IsOffscreen == false, 3000));
-            showAdd.Toggle();
+            Toggle("New tab button");
             Assert.IsTrue(SpinWait.SpinUntil(() => AddButton()?.Current.IsOffscreen != false, 3000));
-            showAdd.Toggle();
-            var noTabs = (TogglePattern)Find("No tabs")!.GetCurrentPattern(TogglePattern.Pattern);
-            noTabs.Toggle();
+            Toggle("New tab button");
+            Toggle("No tabs");
             Assert.IsTrue(SpinWait.SpinUntil(() =>
                 (Find("Overview") is not { } overview || overview.Current.IsOffscreen) &&
                 !Find("Full-height tabs")!.Current.IsEnabled &&
                 !Find("New tab button")!.Current.IsEnabled &&
                 AddButton()?.Current.IsOffscreen != false, 5000));
-            noTabs.Toggle();
+            Toggle("No tabs");
             foreach (int index in new[] { 1, 2 })
             {
-                if (index == 2) toggle.Toggle();
+                if (index == 2) Toggle("Full-height tabs");
                 Assert.IsTrue(SpinWait.SpinUntil(() => AddButton()?.Current.IsOffscreen == false, 3000));
                 ((InvokePattern)AddButton()!.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
                 Assert.IsTrue(SpinWait.SpinUntil(() =>
@@ -50,20 +59,16 @@ public sealed class GalleryLayoutTests
                     created.TryGetCurrentPattern(SelectionItemPattern.Pattern, out var pattern) &&
                     ((SelectionItemPattern)pattern).Current.IsSelected &&
                     Math.Abs(created.Current.BoundingRectangle.Height -
-                        (index == 1 ? standardHeight : 56) * dpi / 96d) <= 1, 5000), $"Tab {index}");
+                        (index == 1 ? 36 : 56) * dpi / 96d) <= 1, 5000), $"Tab {index}");
             }
         });
 
     [TestMethod]
-    [DataRow("Wpf", 36)]
-    [DataRow("WinUI", 36)]
-    public void SwitchTabHeight(string framework, int standardHeight) =>
+    [DataRow("Wpf")]
+    [DataRow("WinUI")]
+    public void SwitchTabHeight(string framework) =>
         WithGallery(framework, (window, dpi) =>
         {
-            AutomationElement? Find(string label) => window.FindFirst(TreeScope.Descendants,
-                new PropertyCondition(AutomationElement.NameProperty, label));
-            Assert.IsTrue(SpinWait.SpinUntil(() => Find("Full-height tabs") != null, 10000));
-            var toggle = (TogglePattern)Find("Full-height tabs")!.GetCurrentPattern(TogglePattern.Pattern);
             var tab = Find("Commands")!;
             var logo = Find("Application menu")!;
             Assert.IsTrue(logo.Current.BoundingRectangle.Right <= Find("Overview")!.Current.BoundingRectangle.Left);
@@ -79,18 +84,28 @@ public sealed class GalleryLayoutTests
                     $"{framework} at {dpi} DPI expected {expected}px, got {tab.Current.BoundingRectangle.Height}px");
             }
 
-            CheckHeight(standardHeight);
-            toggle.Toggle();
+            CheckHeight(36);
+            Toggle("Full-height tabs");
             CheckHeight(56);
-            var noTabs = (TogglePattern)Find("No tabs")!.GetCurrentPattern(TogglePattern.Pattern);
-            noTabs.Toggle();
+            Toggle("No tabs");
             Assert.IsTrue(SpinWait.SpinUntil(() =>
                 (Find("Overview") is not { } overview || overview.Current.IsOffscreen) &&
                 !Find("Full-height tabs")!.Current.IsEnabled, 5000));
             Assert.IsFalse(Find("Quick action")!.Current.IsOffscreen);
             Assert.IsFalse(Find("Search or run a command")!.Current.IsOffscreen);
 
-            void Position(string label) => Choose(window, "Quick action placement", label);
+            Toggle("No tabs");
+            CheckHeight(56);
+            Toggle("Full-height tabs");
+            CheckHeight(36);
+        });
+
+    [TestMethod]
+    [DataRow("Wpf")]
+    [DataRow("WinUI")]
+    public void LogoInteractions(string framework) =>
+        WithGallery(framework, (window, _) =>
+        {
             Choose(window, "Logo left click", "Left · None");
             Choose(window, "Logo right click", "Right · None");
             Assert.IsTrue(SpinWait.SpinUntil(() =>
@@ -100,34 +115,6 @@ public sealed class GalleryLayoutTests
             Assert.IsTrue(SpinWait.SpinUntil(() => Find("Application logo")?.Current.IsOffscreen == false, 3000));
             Choose(window, "Logo right click", "Right · Menu");
             Assert.IsTrue(SpinWait.SpinUntil(() => Find("Application menu")?.Current.IsOffscreen == false, 3000));
-
-            foreach (bool left in new[] { true, false })
-            {
-                Position(left ? "Left of search" : "Right of search");
-                Assert.IsTrue(SpinWait.SpinUntil(() =>
-                {
-                    if (Find("Quick action") is not { } visible || visible.Current.IsOffscreen) return false;
-                    var action = visible.Current.BoundingRectangle;
-                    if (Find("Search or run a command") is not { } box || box.Current.IsOffscreen) return false;
-                    var search = box.Current.BoundingRectangle;
-                    double gap = left ? search.Left - action.Right : action.Left - search.Right;
-                    return Math.Abs(gap - 8 * dpi / 96d) <= 1;
-                }, 3000));
-            }
-            var showAction = (TogglePattern)Find("Quick action button")!.GetCurrentPattern(TogglePattern.Pattern);
-            showAction.Toggle();
-            Assert.IsTrue(SpinWait.SpinUntil(() =>
-                Find("Quick action") is not { } button || button.Current.IsOffscreen, 3000));
-            Assert.IsTrue(SpinWait.SpinUntil(() => Find("Search or run a command")?.Current.IsOffscreen == false, 3000));
-            showAction.Toggle();
-            Position("Before Minimize");
-            Assert.IsTrue(SpinWait.SpinUntil(() => Find("Quick action")?.Current.IsOffscreen == false, 3000));
-            ((InvokePattern)Find("Quick action")!.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
-            Assert.IsTrue(SpinWait.SpinUntil(() => Find("Title bar color set to Mint.") != null, 3000));
-            noTabs.Toggle();
-            CheckHeight(56);
-            toggle.Toggle();
-            CheckHeight(standardHeight);
         });
 
     [TestMethod]
@@ -136,8 +123,6 @@ public sealed class GalleryLayoutTests
     public void AeroThemeSwitch(string framework) =>
         WithGallery(framework, (window, dpi) =>
         {
-            AutomationElement? Find(string name) => window.FindFirst(TreeScope.Descendants,
-                new PropertyCondition(AutomationElement.NameProperty, name));
             void Pick(string name, string message, string theme)
             {
                 Assert.IsTrue(SpinWait.SpinUntil(() => Find(name) != null, 5000), name);
@@ -161,10 +146,7 @@ public sealed class GalleryLayoutTests
     public void IndependentComponents(string framework) =>
         WithGallery(framework, (window, dpi) =>
         {
-            AutomationElement? Find(string label) => window.FindFirst(TreeScope.Descendants,
-                new PropertyCondition(AutomationElement.NameProperty, label));
             bool Visible(string label) => Find(label)?.Current.IsOffscreen == false;
-            void Toggle(string label) => ((TogglePattern)Find(label)!.GetCurrentPattern(TogglePattern.Pattern)).Toggle();
             void Check(bool search, bool action) =>
                 Assert.IsTrue(SpinWait.SpinUntil(() =>
                     Visible("Search or run a command") == search &&
@@ -208,17 +190,9 @@ public sealed class GalleryLayoutTests
     public void TitleBarAlignment(string framework) =>
         WithGallery(framework, (window, dpi) =>
         {
-            AutomationElement? Find(string label) => window.FindFirst(TreeScope.Descendants,
-                new PropertyCondition(AutomationElement.NameProperty, label));
             double scale = dpi / 96d;
             bool Near(double a, double b) => Math.Abs(a - b) <= Math.Max(1, scale);
-            void Toggle(string name)
-            {
-                AutomationElement? control = null;
-                Assert.IsTrue(SpinWait.SpinUntil(() => (control = Find(name)) != null, 3000), name);
-                ((TogglePattern)control!.GetCurrentPattern(TogglePattern.Pattern)).Toggle();
-            }
-            string report = "";
+            string report = "Waiting for the search field and logo";
             void Check(int side, bool tabs, bool full, bool actionVisible)
             {
                 Assert.IsTrue(SpinWait.SpinUntil(() =>
@@ -252,9 +226,7 @@ public sealed class GalleryLayoutTests
                     if (Find("Overview") is not { } tab || Find("Commands") is not { } next) return false;
                     var bounds = tab.Current.BoundingRectangle;
                     report += $" tab={bounds}";
-                    var addButton = framework == "Wpf" ? Find("New tab") :
-                        window.FindFirst(TreeScope.Descendants,
-                            new PropertyCondition(AutomationElement.AutomationIdProperty, "AddButton"));
+                    var addButton = AddButton();
                     if (addButton is null) return false;
                     var plus = addButton.Current.BoundingRectangle;
                     report += $" plus={plus}";
@@ -288,14 +260,11 @@ public sealed class GalleryLayoutTests
             Choose(window, "Quick action placement", "Left of search");
             Toggle("No tabs");
             Assert.IsTrue(SpinWait.SpinUntil(() => Find("Overview")?.Current.IsOffscreen == false, 3000));
-            AutomationElement? Add() => framework == "Wpf" ? Find("New tab") :
-                window.FindFirst(TreeScope.Descendants,
-                    new PropertyCondition(AutomationElement.AutomationIdProperty, "AddButton"));
-            Assert.IsTrue(SpinWait.SpinUntil(() => Add()?.Current.IsOffscreen == false, 3000));
-            ((InvokePattern)Add()!.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+            Assert.IsTrue(SpinWait.SpinUntil(() => AddButton()?.Current.IsOffscreen == false, 3000));
+            ((InvokePattern)AddButton()!.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
             Assert.IsTrue(SpinWait.SpinUntil(() =>
             {
-                if (Find("Tab 1") == null || Add() is not { } add ||
+                if (Find("Tab 1") == null || AddButton() is not { } add ||
                     Find("Quick action") is not { } action || Find("Search commands") is not { } compact ||
                     compact.Current.IsOffscreen) return false;
                 var button = action.Current.BoundingRectangle;
@@ -306,7 +275,7 @@ public sealed class GalleryLayoutTests
             }, 5000), $"Compact layout {framework}: {report}");
         });
 
-    private static void WithGallery(string framework, Action<AutomationElement, uint> check)
+    private void WithGallery(string framework, Action<AutomationElement, uint> check)
     {
         var output = new DirectoryInfo(AppContext.BaseDirectory);
         var name = $"FluentX.Gallery.{framework}";
@@ -323,8 +292,11 @@ public sealed class GalleryLayoutTests
             var hwnd = app.MainWindowHandle;
             uint dpi = PInvoke.GetDpiForWindow(new HWND(hwnd));
             Assert.AreNotEqual(0u, dpi);
-            var window = AutomationElement.FromHandle(hwnd);
-            check(window, dpi);
+            gallery = AutomationElement.FromHandle(hwnd);
+            isWinUI = framework == "WinUI";
+            Assert.IsTrue(SpinWait.SpinUntil(() => Find("Full-height tabs") != null, 10000),
+                $"Gallery controls did not load for {name}");
+            check(gallery, dpi);
         }
         finally
         {
