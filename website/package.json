@@ -6,10 +6,11 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "next build",
-    "dev": "next dev",
+    "build": "npm run build:launch && next build",
+    "dev": "npm run build:launch && next dev",
     "start": "serve out",
-    "types:check": "next typegen && tsc --noEmit"
+    "types:check": "next typegen && tsc --noEmit",
+    "build:launch": "npm --prefix launch ci --no-audit --no-fund && npm --prefix launch run build -- --outDir ../public/launch --emptyOutDir"
   },
   "dependencies": {
     "fumadocs-core": "17.0.2",
