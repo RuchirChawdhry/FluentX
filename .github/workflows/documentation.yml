@@ -43,7 +43,7 @@ jobs:
         run: npm ci
 
       - name: Generate visual Pinterest cards and RSS
-        uses: RuchirChawdhry/ci-workflows/actions/pinterest-feed@3b8226ab9328ad8b7a28dc4f113deb28e13bb9f3
+        uses: RuchirChawdhry/ci-workflows/actions/pinterest-feed@90ad2509946e4c5856d9319cf23e9220b4ddecd6
         with:
           manifest-path: website/pinterest.json
           output-path: website/public/pinterest.rss
