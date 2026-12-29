@@ -5,11 +5,15 @@ on:
     branches: [main]
     paths:
       - 'website/**'
+      - 'screenshots/**'
       - '.github/workflows/documentation.yml'
   pull_request:
     paths:
       - 'website/**'
+      - 'screenshots/**'
       - '.github/workflows/documentation.yml'
+  schedule:
+    - cron: '41 5 * * *' # refresh release announcements
   workflow_dispatch:
 
 permissions:
@@ -23,9 +27,6 @@ jobs:
   build:
     name: Build documentation
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: website
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -38,9 +39,18 @@ jobs:
           cache-dependency-path: website/package-lock.json
 
       - name: Install dependencies
+        working-directory: website
         run: npm ci
 
+      - name: Generate visual Pinterest cards and RSS
+        uses: RuchirChawdhry/ci-workflows/actions/pinterest-feed@3b8226ab9328ad8b7a28dc4f113deb28e13bb9f3
+        with:
+          manifest-path: website/pinterest.json
+          output-path: website/public/pinterest.rss
+          site-dir: website/public
+
       - name: Build static site
+        working-directory: website
         env:
           NEXT_PUBLIC_BASE_PATH: /FluentX
         run: npm run build
@@ -52,7 +62,7 @@ jobs:
 
   deploy:
     name: Deploy documentation
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:

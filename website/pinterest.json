@@ -1,0 +1,76 @@
+{
+  "title": "FluentX — Windows UI design",
+  "description": "Original Windows UI controls, screenshots, and release highlights for WPF and WinUI 3 developers.",
+  "brand": {
+    "name": "FluentX",
+    "accent": "#83A6FF"
+  },
+  "items": [
+    {
+      "id": "fluentx-gallery",
+      "title": "Build polished Windows 11 title bars",
+      "description": "Explore FluentX's native WPF and WinUI 3 gallery: centered search, tabs, quick actions and theme-aware controls.",
+      "link": "gallery/walkthrough/",
+      "published_at": "2026-12-29T00:00:00Z",
+      "card": {
+        "type": "showcase",
+        "screenshots": [
+          "screenshots/gallery/wpf/overview.png",
+          "screenshots/gallery/winui/overview.png"
+        ],
+        "headline": "A better Windows title bar",
+        "caption": "Two native frameworks. One coherent UI."
+      }
+    },
+    {
+      "id": "fluentx-search",
+      "title": "A native command and search bar for Windows",
+      "description": "Route the centered command input to your own registry or search service. Control focus, keyboard shortcuts and suggestions.",
+      "link": "guides/commands-and-search/",
+      "published_at": "2026-12-29T00:00:01Z",
+      "card": {
+        "type": "feature",
+        "screenshots": [
+          "screenshots/gallery/wpf/command-search-focused.png"
+        ],
+        "headline": "Search meets command bar",
+        "caption": "Native, centered, and keyboard-friendly.",
+        "detail": [
+          0.29,
+          0,
+          0.72,
+          0.14
+        ]
+      }
+    },
+    {
+      "id": "fluentx-aero",
+      "title": "Aero-inspired material for WPF & WinUI",
+      "description": "Explore FluentX's optional translucent Aero material and theme-aware styling for Windows desktop apps.",
+      "link": "guides/themes-and-materials/",
+      "published_at": "2026-12-29T00:00:02Z",
+      "card": {
+        "type": "feature",
+        "screenshots": [
+          "screenshots/gallery/winui/theme-aero-dark.png"
+        ],
+        "headline": "A touch of Aero",
+        "caption": "Subtle reflections. Native Windows controls.",
+        "detail": [
+          0.48,
+          0,
+          1,
+          0.16
+        ]
+      }
+    }
+  ],
+  "auto_releases": {
+    "link": "getting-started/installation/",
+    "screenshots": [
+      "screenshots/gallery/wpf/overview.png"
+    ],
+    "limit": 5,
+    "since": "2026-12-29T00:00:00Z"
+  }
+}
